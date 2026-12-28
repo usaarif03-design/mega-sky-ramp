@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<!-- saved from url=(0075)file:///C:/Users/arifu/.gemini/antigravity/scratch/mega-sky-ramp/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>3D Mega Sky Ramp &amp; Brake Test</title>
+    <!-- Tailwind CSS for responsive HUD -->
+    <script src="./3D Mega Sky Ramp &amp; Brake Test_files/3.4.17"></script>
+    <!-- Three.js r128 from CDN -->
+    <script src="./3D Mega Sky Ramp &amp; Brake Test_files/three.min.js.download"></script>
+    <!-- Google Fonts -->
+    <link href="./3D Mega Sky Ramp &amp; Brake Test_files/css2" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #060b16;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            touch-action: none;
+        }
+        .font-shorts {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.04em;
+        }
+        /* Wrapper supports Fullscreen & 9:16 Shorts Mode using dynamic viewport height */
+        #game-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 48%, #bae6fd 100%);
+            transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-radius 0.3s ease;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9);
+            touch-action: none;
+        }
+        #game-wrapper.shorts-mode {
+            width: min(100vw, calc(100dvh * 9 / 16));
+            height: 100vh;
+            height: 100dvh;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+        #three-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .arcade-btn {
+            transition: transform 0.07s ease, filter 0.08s ease;
+            touch-action: none;
+        }
+        .arcade-btn:active, .arcade-btn.pressed {
+            transform: translateY(2px) scale(0.94);
+            filter: brightness(1.2);
+        }
+        .badge-active {
+            transform: scale(1.1);
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
+            border-color: #facc15 !important;
+            background-color: rgba(15, 23, 42, 0.95) !important;
+        }
+        .text-stroke {
+            -webkit-text-stroke: 1.5px #000;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.78);
+        }
+        @media (min-width: 640px) {
+            .text-stroke {
+                -webkit-text-stroke: 2px #000;
+            }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.35) rotate(-6deg); opacity: 0; }
+            65% { transform: scale(1.08) rotate(1.5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .clean .rec-hide {
+            display: none !important;
+        }
+        /* Anime-style speed lines overlay at high speeds */
+        #speedLines {
+            background: radial-gradient(circle at center, transparent 52%, rgba(255, 255, 255, 0.14) 85%, rgba(186, 230, 253, 0.34) 100%);
+            transition: opacity 0.18s ease;
+        }
+        .safe-top {
+            padding-top: max(6px, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.right-0{right:0px}.right-3{right:0.75rem}.top-0{top:0px}.top-3{top:0.75rem}.-bottom-1{bottom:-0.25rem}.-right-1{right:-0.25rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-2\.5{margin-bottom:0.625rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-\[62px\]{height:62px}.h-\[66px\]{height:66px}.h-\[74px\]{height:74px}.h-full{height:100%}.h-10{height:2.5rem}.h-4{height:1rem}.h-6{height:1.5rem}.max-h-\[85dvh\]{max-height:85dvh}.w-\[102px\]{width:102px}.w-\[144px\]{width:144px}.w-\[66px\]{width:66px}.w-\[68px\]{width:68px}.w-\[72px\]{width:72px}.w-full{width:100%}.w-10{width:2.5rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.min-w-\[78px\]{min-width:78px}.max-w-3xl{max-width:48rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}.snap-center{scroll-snap-align:center}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-start{justify-content:flex-start}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.border-emerald-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-red-300\/60{border-color:rgb(252 165 165 / 0.6)}.border-rose-900{--tw-border-opacity:1;border-color:rgb(136 19 55 / var(--tw-border-opacity, 1))}.border-sky-700{--tw-border-opacity:1;border-color:rgb(3 105 161 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.border-white\/35{border-color:rgb(255 255 255 / 0.35)}.border-yellow-200\/80{border-color:rgb(254 240 138 / 0.8)}.border-white\/50{border-color:rgb(255 255 255 / 0.5)}.border-b-emerald-900{--tw-border-opacity:1;border-bottom-color:rgb(6 78 59 / var(--tw-border-opacity, 1))}.border-b-orange-900{--tw-border-opacity:1;border-bottom-color:rgb(124 45 18 / var(--tw-border-opacity, 1))}.border-b-red-950{--tw-border-opacity:1;border-bottom-color:rgb(69 10 10 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/65{background-color:rgb(0 0 0 / 0.65)}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/90{background-color:rgb(79 70 229 / 0.9)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-700\/90{background-color:rgb(3 105 161 / 0.9)}.bg-slate-700\/90{background-color:rgb(51 65 85 / 0.9)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-orange-500{--tw-gradient-from:#f97316 var(--tw-gradient-from-position);--tw-gradient-to:rgb(249 115 22 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-red-500{--tw-gradient-from:#ef4444 var(--tw-gradient-from-position);--tw-gradient-to:rgb(239 68 68 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-400{--tw-gradient-to:rgb(251 191 36 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fbbf24 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-lime-400{--tw-gradient-to:#a3e635 var(--tw-gradient-to-position)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.to-red-700{--tw-gradient-to:#b91c1c var(--tw-gradient-to-position)}.to-yellow-200{--tw-gradient-to:#fef08a var(--tw-gradient-to-position)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-2{padding-bottom:0.5rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-snug{line-height:1.375}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-orange-300{--tw-text-opacity:1;color:rgb(253 186 116 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-white\/95{color:rgb(255 255 255 / 0.95)}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-lg{--tw-drop-shadow:drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-lg{--tw-backdrop-blur:blur(16px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-black\/85:hover{background-color:rgb(0 0 0 / 0.85)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-600:hover{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:opacity-100:hover{opacity:1}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:h-16{height:4rem}.sm\:h-\[64px\]{height:64px}.sm\:h-\[76px\]{height:76px}.sm\:h-11{height:2.75rem}.sm\:h-5{height:1.25rem}.sm\:h-7{height:1.75rem}.sm\:w-20{width:5rem}.sm\:w-\[130px\]{width:130px}.sm\:w-\[172px\]{width:172px}.sm\:w-\[80px\]{width:80px}.sm\:w-\[88px\]{width:88px}.sm\:w-11{width:2.75rem}.sm\:w-7{width:1.75rem}.sm\:w-8{width:2rem}.sm\:min-w-\[96px\]{min-width:96px}.sm\:justify-center{justify-content:center}.sm\:gap-2{gap:0.5rem}.sm\:p-5{padding:1.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-\[10px\]{font-size:10px}.sm\:text-\[9px\]{font-size:9px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:hidden{display:none}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}}</style></head>
+<body>
+
+    <div id="game-wrapper">
+        <!-- Three.js WebGL Viewport -->
+        <div id="three-container"><canvas width="1920" height="945" style="display: block; width: 1920px; height: 945px;"></canvas></div>
+
+        <!-- Subtle High-Speed Vignette Overlay -->
+        <div id="speedLines" class="absolute inset-0 z-10 pointer-events-none opacity-0" style="opacity: 0;"></div>
+
+        <!-- TOP HUD STACK (Flow-based so Telemetry NEVER overlaps Car Bar on small phones) -->
+        <div class="absolute top-0 left-0 right-0 z-20 px-2 sm:px-3 safe-top flex flex-col items-center pointer-events-none">
+            <!-- Row 1: Utility Pills -->
+            <div class="rec-hide w-full flex flex-wrap justify-between items-center gap-1 mb-1 pointer-events-auto">
+                <div class="flex items-center gap-1 flex-wrap">
+                    <button id="soundToggleBtn" class="arcade-btn bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/25 flex items-center gap-1" title="Toggle Sound">
+                        <span id="soundIcon">🔊</span><span class="hidden sm:inline">SFX</span>
+                    </button>
+                    <button id="camBtn" class="arcade-btn bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/25 flex items-center gap-1" title="Camera Mode (C)">
+                        <span>📷</span><span id="camLabel">Chase</span>
+                    </button>
+                    <button id="modeBtn" class="arcade-btn bg-sky-700/90 hover:bg-sky-600 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/25 flex items-center gap-1" title="Track Mode (M)">
+                        <span id="modeIcon">🛑</span><span id="modeLabel">Brake</span>
+                    </button>
+                    <button id="gyroBtn" class="arcade-btn md:hidden bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/25 flex items-center gap-1" title="Mobile Tilt Steering">
+                        <span>📱</span><span id="gyroLabel">Tilt: Off</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1 flex-wrap">
+                    <button id="shortsToggleBtn" class="hidden sm:flex arcade-btn bg-indigo-600/90 hover:bg-indigo-500 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/30 items-center gap-1 shadow">
+                        <span>📱</span><span id="shortsBtnLabel">9:16</span>
+                    </button>
+                    <button id="autoBtn" class="arcade-btn bg-rose-600 hover:bg-rose-500 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-white/25 shadow">▶ Auto</button>
+                    <button id="cleanBtn" class="arcade-btn bg-black/65 hover:bg-black/85 text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full border border-white/25" title="Clean Recording Mode">🎬 Rec</button>
+                    <button id="btnResetTop" class="arcade-btn bg-slate-700/90 hover:bg-slate-600 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-white/30 shadow" title="Reset (R)">↻</button>
+                </div>
+            </div>
+
+            <!-- Row 2: 10 Real Car Brand Logos -->
+            <div id="carSelectorBar" class="rec-hide w-full flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 px-1 pointer-events-auto snap-x"><button title="BMW i5 M60 SEDAN" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg badge-active">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><circle cx="20" cy="20" r="19" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"></circle><circle cx="20" cy="20" r="12" fill="#fff"></circle><path d="M20,8 A12,12 0 0,0 8,20 L20,20 Z" fill="#0066b1"></path><path d="M20,32 A12,12 0 0,0 32,20 L20,20 Z" fill="#0066b1"></path></svg>
+                    
+                    <span class="absolute -bottom-1 -right-1 text-[10px] bg-slate-950 rounded-full">❌</span>
+                </button><button title="AUDI R8 V10 GT" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 44 24" class="w-7 h-4 sm:w-8 sm:h-5"><g fill="none" stroke="#f1f5f9" stroke-width="2.4"><circle cx="10" cy="12" r="6"></circle><circle cx="18" cy="12" r="6"></circle><circle cx="26" cy="12" r="6"></circle><circle cx="34" cy="12" r="6"></circle></g></svg>
+                    
+                    
+                </button><button title="MERCEDES-AMG G 63" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><circle cx="20" cy="20" r="18" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"></circle><path d="M20,4 L22,19 L34,29 L20,22 L6,29 L18,19 Z" fill="#e2e8f0"></path></svg>
+                    
+                    
+                </button><button title="LAMBORGHINI REVUELTO" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M6,6 L34,6 L32,26 L20,37 L8,26 Z" fill="#111827" stroke="#eab308" stroke-width="2.5"></path><path d="M15,24 L18,16 L24,14 L26,18 L23,21 L25,27 L20,26 L17,29 Z" fill="#facc15"></path></svg>
+                    
+                    
+                </button><button title="PORSCHE 911 GT3 RS" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M8,6 L32,6 L30,27 L20,36 L10,27 Z" fill="#eab308" stroke="#111827" stroke-width="2"></path><rect x="10" y="8" width="10" height="9" fill="#b91c1c"></rect><rect x="20" y="17" width="10" height="9" fill="#b91c1c"></rect><path d="M10,12 H30 M10,21 H30" stroke="#111827" stroke-width="2"></path></svg>
+                    
+                    
+                </button><button title="DODGE CHARGER HELLCAT" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><rect x="2" y="2" width="36" height="36" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"></rect><path d="M11,32 L21,8 L26,8 L16,32 Z" fill="#ef4444"></path><path d="M20,32 L30,8 L35,8 L25,32 Z" fill="#ef4444"></path></svg>
+                    
+                    
+                </button><button title="FERRARI SF90 STRADALE" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M8,5 L32,5 L30,27 L20,37 L10,27 Z" fill="#facc15" stroke="#111827" stroke-width="2"></path><path d="M18,28 L19,20 L15,16 L20,11 L23,14 L25,21 L22,28 Z" fill="#0f172a"></path></svg>
+                    
+                    
+                </button><button title="FORD MUSTANG GT" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="18" ry="10.5" fill="#1d4ed8" stroke="#f8fafc" stroke-width="2"></ellipse><text x="20" y="24" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-style="italic" font-family="serif">Ford</text></svg>
+                    
+                    
+                </button><button title="BUGATTI CHIRON" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="18" ry="11" fill="#dc2626" stroke="#f8fafc" stroke-width="2"></ellipse><text x="20" y="24.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="sans-serif">EB</text></svg>
+                    
+                    
+                </button><button title="TOYOTA GR SUPRA" class="arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg opacity-80 hover:opacity-100">
+                    <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="17" ry="12" fill="none" stroke="#e2e8f0" stroke-width="2.5"></ellipse><ellipse cx="20" cy="20" rx="6" ry="11" fill="none" stroke="#e2e8f0" stroke-width="2"></ellipse><ellipse cx="20" cy="15.5" rx="12" ry="4.5" fill="none" stroke="#e2e8f0" stroke-width="2"></ellipse></svg>
+                    
+                    
+                </button></div>
+
+            <!-- Row 3: Car Name & Spec + Best Distance + Slow-Mo Badge -->
+            <div class="mt-0.5 flex flex-col items-center text-center">
+                <div id="currentCarTitle" class="font-shorts italic text-lg sm:text-2xl md:text-3xl text-white text-stroke tracking-wider uppercase leading-none">BMW i5 M60 SEDAN</div>
+                <div class="mt-1 flex items-center justify-center gap-1.5 flex-wrap">
+                    <div id="carSpecMini" class="text-[10px] sm:text-xs font-semibold text-white/95 bg-black/55 px-2.5 py-0.5 rounded-full backdrop-blur-sm border border-white/15">HP 593 • AWD • BRK 44</div>
+                    <div class="bg-black/60 backdrop-blur-md text-amber-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/20">
+                        <span id="bestDistLabel">BEST: 154.2m</span>
+                    </div>
+                    <div id="slowMoBadge" class="bg-amber-400 text-black text-[10px] font-black px-2 py-0.5 rounded-full animate-pulse tracking-wider shadow hidden">
+                        SLOW-MO
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4: Telemetry HUD (Now neatly docked below header, zero overlap on any phone!) -->
+            <div class="w-full flex justify-between items-start mt-1.5 gap-2">
+                <!-- Left Telemetry -->
+                <div class="flex flex-col gap-1">
+                    <div class="bg-black/55 backdrop-blur-md border border-white/20 rounded-xl px-2.5 py-1 min-w-[78px] sm:min-w-[96px] shadow">
+                        <div class="text-[8px] sm:text-[9px] text-amber-300 font-bold tracking-widest uppercase">SPEED</div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="speedValue" class="font-shorts text-xl sm:text-3xl text-white leading-none">0</span>
+                            <span class="text-[9px] sm:text-[10px] text-gray-200 font-bold">KM/H</span>
+                        </div>
+                    </div>
+                    <div class="bg-black/55 backdrop-blur-md border border-white/20 rounded-xl px-2.5 py-1 min-w-[78px] sm:min-w-[96px] shadow">
+                        <div class="text-[8px] sm:text-[9px] text-sky-300 font-bold tracking-widest uppercase">AIR DIST</div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="jumpDistValue" class="font-shorts text-xl sm:text-3xl text-white leading-none">154.2</span>
+                            <span class="text-[9px] sm:text-[10px] text-gray-200 font-bold">M</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Telemetry -->
+                <div class="flex flex-col items-end gap-1">
+                    <div class="bg-black/55 backdrop-blur-md border border-white/20 rounded-xl px-2.5 py-1.5 w-[102px] sm:w-[130px] shadow">
+                        <div class="flex justify-between text-[8px] sm:text-[9px] font-bold tracking-widest uppercase mb-0.5">
+                            <span class="text-rose-300">DAMAGE</span>
+                            <span id="damagePercent" class="text-white">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-white/15">
+                            <div id="damageBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-100" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="bg-black/55 backdrop-blur-md border border-white/20 rounded-xl px-2.5 py-1.5 w-[102px] sm:w-[130px] shadow">
+                        <div class="flex justify-between text-[8px] sm:text-[9px] font-bold tracking-widest uppercase mb-0.5">
+                            <span class="text-orange-300">JET BOOST</span>
+                            <span id="nitroPercent" class="text-white">100%</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-white/15">
+                            <div id="nitroBar" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-200 transition-all duration-75" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clean Mode Exit Pill (Tap to exit Rec mode cleanly on Mobile too) -->
+        <button id="exitRecBtn" class="hidden absolute top-3 right-3 z-40 bg-black/70 text-white/90 text-[11px] font-bold px-3 py-1 rounded-full border border-white/30 backdrop-blur-md">
+            ✕ Exit Rec
+        </button>
+
+        <!-- Center Dynamic Popup -->
+        <div id="popup" class="absolute left-0 right-0 z-20 px-4 text-center pointer-events-none font-shorts italic text-3xl sm:text-5xl text-amber-300 text-stroke" style="top:38%"></div>
+
+        <!-- PASS / FAIL RESULT OVERLAY -->
+        <div id="resultBanner" class="absolute inset-0 z-30 flex items-center justify-center pointer-events-none p-4">
+            <div class="animate-pop flex flex-col items-center bg-slate-950/90 backdrop-blur-lg border-2 border-white/30 px-6 py-5 rounded-3xl shadow-2xl pointer-events-auto max-w-sm w-full">
+                <div id="resultEmoji" class="text-5xl sm:text-6xl mb-1 drop-shadow-lg">❌</div>
+                <div id="resultTitle" class="font-shorts text-3xl sm:text-5xl text-stroke uppercase tracking-wider text-center text-red-500">FELL IN OCEAN!</div>
+                <div id="resultSub" class="text-white font-semibold text-xs sm:text-sm mt-1 text-center leading-snug">Stay centered on the Mega Sky Ramp!</div>
+                <div id="resultStats" class="mt-2.5 w-full grid grid-cols-3 gap-1.5 text-center bg-white/5 rounded-xl p-2 border border-white/10">
+                    <div>
+                        <div class="text-[9px] text-amber-300 font-bold uppercase">PEAK</div>
+                        <div id="statPeak" class="font-shorts text-base text-white">290 KM/H</div>
+                    </div>
+                    <div>
+                        <div class="text-[9px] text-sky-300 font-bold uppercase">AIR</div>
+                        <div id="statAir" class="font-shorts text-base text-white">142.6 M</div>
+                    </div>
+                    <div>
+                        <div class="text-[9px] text-emerald-300 font-bold uppercase">MARGIN</div>
+                        <div id="statMargin" class="font-shorts text-base text-white">--</div>
+                    </div>
+                </div>
+                <div class="rec-hide mt-4 flex gap-2.5 w-full justify-center">
+                    <button id="retryBtn" class="arcade-btn flex-1 bg-amber-500 hover:bg-amber-400 text-black font-black px-3 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg border-b-4 border-amber-700">
+                        ↻ RETRY (R)
+                    </button>
+                    <button id="nextCarBtn" class="arcade-btn flex-1 bg-sky-500 hover:bg-sky-400 text-white font-black px-3 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg border-b-4 border-sky-700">
+                        NEXT CAR →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUTO CHALLENGE FINAL SCORECARD -->
+        <div id="scorecardModal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-md p-3">
+            <div class="animate-pop flex flex-col bg-slate-950/95 border-2 border-amber-400/50 rounded-3xl p-4 sm:p-5 max-w-md w-full max-h-[85dvh] shadow-2xl">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2 mb-2.5">
+                    <div>
+                        <div class="font-shorts text-2xl sm:text-3xl text-amber-300 tracking-wider">🏆 FINAL SCORECARD</div>
+                        <div id="scorecardSummary" class="text-xs text-white/80 font-semibold">0 of 10 cars passed</div>
+                    </div>
+                    <button id="closeScorecardBtn" class="arcade-btn bg-white/10 hover:bg-white/20 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✕</button>
+                </div>
+                <div id="scorecardRows" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+                <button id="rerunAutoBtn" class="arcade-btn mt-3 w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl text-sm border-b-4 border-rose-900">
+                    ▶ RUN ALL 10 CARS AGAIN
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM CONTROLS: Ergonomic Dual-Thumb Multi-Touch Layout -->
+        <div class="rec-hide absolute bottom-0 left-0 right-0 z-20 px-2.5 sm:px-4 safe-bottom flex flex-col items-center pointer-events-none">
+            <div class="hidden sm:block font-shorts italic text-lg sm:text-xl text-amber-300 text-stroke tracking-wider mb-1 uppercase">
+                JUMP &amp; BRAKE TEST
+            </div>
+
+            <div class="w-full max-w-3xl flex items-end justify-between gap-2 pointer-events-none">
+                <!-- LEFT THUMB ZONE: Slide-friendly Steering Pad -->
+                <div id="steerZone" class="flex items-center gap-2 pointer-events-auto">
+                    <button id="btnLeft" data-ctrl="left" class="ctrl-pad arcade-btn w-[68px] h-[66px] sm:w-20 sm:h-16 bg-slate-900/80 backdrop-blur-md text-white font-black rounded-2xl border-2 border-white/35 shadow-xl text-2xl flex items-center justify-center">◀</button>
+                    <button id="btnRight" data-ctrl="right" class="ctrl-pad arcade-btn w-[68px] h-[66px] sm:w-20 sm:h-16 bg-slate-900/80 backdrop-blur-md text-white font-black rounded-2xl border-2 border-white/35 shadow-xl text-2xl flex items-center justify-center">▶</button>
+                </div>
+
+                <!-- RIGHT THUMB ZONE: Boost Stacked Above Brake + Gas -->
+                <div id="pedalZone" class="flex flex-col items-end gap-1.5 pointer-events-auto">
+                    <button id="btnNitro" data-ctrl="nitro" class="ctrl-pad arcade-btn w-[144px] sm:w-[172px] py-2 sm:py-2.5 bg-gradient-to-b from-amber-400 to-orange-600 text-black font-black rounded-xl shadow-xl border-2 border-yellow-200/80 border-b-4 border-b-orange-900 text-xs sm:text-sm tracking-wide">
+                        🔥 JET BOOST
+                    </button>
+                    <div class="flex items-end gap-2">
+                        <button id="btnBrake" data-ctrl="brake" class="ctrl-pad arcade-btn w-[66px] h-[62px] sm:w-[80px] sm:h-[64px] bg-gradient-to-b from-red-500 to-red-700 text-white font-black rounded-2xl shadow-xl border-2 border-red-300/60 border-b-4 border-b-red-950 text-xs sm:text-sm flex items-center justify-center">
+                            BRAKE
+                        </button>
+                        <button id="btnGas" data-ctrl="gas" class="ctrl-pad arcade-btn w-[72px] h-[74px] sm:w-[88px] sm:h-[76px] bg-gradient-to-b from-emerald-400 to-emerald-600 text-black font-black rounded-2xl shadow-xl border-2 border-emerald-200/80 border-b-4 border-b-emerald-900 text-sm sm:text-base flex items-center justify-center">
+                            GAS
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden sm:block text-[10px] text-white/90 font-semibold mt-1 drop-shadow">
+                Keys: [W/↑] Gas • [S/↓] Brake • [A/D/←/→] Steer • [Space] Boost • [C] Cam • [M] Mode • [R] Reset • [1-9, 0] Cars
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 3D MEGA SKY RAMP & BRAKE TEST (Three.js r128)
+         * Mobile Multi-Touch + Slide Steer + Gyro Tilt + Real Physics & Modes
+         * =========================================================================
+         */
+
+        // ---------- 1. 10 UNIQUE REAL CAR BRANDS & BALANCED SPECS ----------
+        const VEHICLES = [
+            {
+                id: 'bmw', brand: 'BMW', name: 'BMW i5 M60 SEDAN', hp: 593, drive: 'AWD',
+                color: 0x94b0c7, accent: 0x0f172a, roughness: 0.2, metalness: 0.85,
+                style: 'sedan', accel: 26, maxSpeed: 62, brake: 44, mass: 1.05, durability: 115, pitch: 66,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><circle cx="20" cy="20" r="19" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><circle cx="20" cy="20" r="12" fill="#fff"/><path d="M20,8 A12,12 0 0,0 8,20 L20,20 Z" fill="#0066b1"/><path d="M20,32 A12,12 0 0,0 32,20 L20,20 Z" fill="#0066b1"/></svg>`
+            },
+            {
+                id: 'audi', brand: 'Audi', name: 'AUDI R8 V10 GT', hp: 620, drive: 'AWD',
+                color: 0x7e817c, accent: 0x111827, roughness: 0.36, metalness: 0.78,
+                style: 'supercar', accel: 30, maxSpeed: 69, brake: 42, mass: 0.95, durability: 100, pitch: 82,
+                logoSvg: `<svg viewBox="0 0 44 24" class="w-7 h-4 sm:w-8 sm:h-5"><g fill="none" stroke="#f1f5f9" stroke-width="2.4"><circle cx="10" cy="12" r="6"/><circle cx="18" cy="12" r="6"/><circle cx="26" cy="12" r="6"/><circle cx="34" cy="12" r="6"/></g></svg>`
+            },
+            {
+                id: 'mercedes', brand: 'Mercedes-AMG', name: 'MERCEDES-AMG G 63', hp: 577, drive: '4WD',
+                color: 0x1f2937, accent: 0x94a3b8, roughness: 0.25, metalness: 0.75,
+                style: 'suv', accel: 22, maxSpeed: 54, brake: 38, mass: 1.35, durability: 165, pitch: 48,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><circle cx="20" cy="20" r="18" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/><path d="M20,4 L22,19 L34,29 L20,22 L6,29 L18,19 Z" fill="#e2e8f0"/></svg>`
+            },
+            {
+                id: 'lamborghini', brand: 'Lamborghini', name: 'LAMBORGHINI REVUELTO', hp: 1001, drive: 'AWD',
+                color: 0xfacc15, accent: 0x0f172a, roughness: 0.16, metalness: 0.85,
+                style: 'supercar', accel: 33, maxSpeed: 74, brake: 40, mass: 0.94, durability: 92, pitch: 90,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M6,6 L34,6 L32,26 L20,37 L8,26 Z" fill="#111827" stroke="#eab308" stroke-width="2.5"/><path d="M15,24 L18,16 L24,14 L26,18 L23,21 L25,27 L20,26 L17,29 Z" fill="#facc15"/></svg>`
+            },
+            {
+                id: 'porsche', brand: 'Porsche', name: 'PORSCHE 911 GT3 RS', hp: 518, drive: 'RWD',
+                color: 0xf97316, accent: 0x0f172a, roughness: 0.18, metalness: 0.8,
+                style: 'gt', accel: 29, maxSpeed: 67, brake: 52, mass: 0.9, durability: 96, pitch: 84,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M8,6 L32,6 L30,27 L20,36 L10,27 Z" fill="#eab308" stroke="#111827" stroke-width="2"/><rect x="10" y="8" width="10" height="9" fill="#b91c1c"/><rect x="20" y="17" width="10" height="9" fill="#b91c1c"/><path d="M10,12 H30 M10,21 H30" stroke="#111827" stroke-width="2"/></svg>`
+            },
+            {
+                id: 'dodge', brand: 'Dodge', name: 'DODGE CHARGER HELLCAT', hp: 717, drive: 'RWD',
+                color: 0x2563eb, accent: 0xf8fafc, roughness: 0.22, metalness: 0.78,
+                style: 'muscle', accel: 29, maxSpeed: 70, brake: 30, mass: 1.2, durability: 138, pitch: 44,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><rect x="2" y="2" width="36" height="36" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/><path d="M11,32 L21,8 L26,8 L16,32 Z" fill="#ef4444"/><path d="M20,32 L30,8 L35,8 L25,32 Z" fill="#ef4444"/></svg>`
+            },
+            {
+                id: 'ferrari', brand: 'Ferrari', name: 'FERRARI SF90 STRADALE', hp: 986, drive: 'AWD',
+                color: 0xdc2626, accent: 0x0f172a, roughness: 0.15, metalness: 0.88,
+                style: 'supercar', accel: 34, maxSpeed: 76, brake: 38, mass: 0.93, durability: 88, pitch: 96,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><path d="M8,5 L32,5 L30,27 L20,37 L10,27 Z" fill="#facc15" stroke="#111827" stroke-width="2"/><path d="M18,28 L19,20 L15,16 L20,11 L23,14 L25,21 L22,28 Z" fill="#0f172a"/></svg>`
+            },
+            {
+                id: 'ford', brand: 'Ford', name: 'FORD MUSTANG GT', hp: 486, drive: 'RWD',
+                color: 0x10b981, accent: 0x0f172a, roughness: 0.22, metalness: 0.8,
+                style: 'muscle', accel: 27, maxSpeed: 64, brake: 38, mass: 1.08, durability: 118, pitch: 52,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="18" ry="10.5" fill="#1d4ed8" stroke="#f8fafc" stroke-width="2"/><text x="20" y="24" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-style="italic" font-family="serif">Ford</text></svg>`
+            },
+            {
+                id: 'bugatti', brand: 'Bugatti', name: 'BUGATTI CHIRON', hp: 1479, drive: 'AWD',
+                color: 0x0284c7, accent: 0x0f172a, roughness: 0.14, metalness: 0.9,
+                style: 'supercar', accel: 36, maxSpeed: 82, brake: 34, mass: 1.12, durability: 110, pitch: 76,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="18" ry="11" fill="#dc2626" stroke="#f8fafc" stroke-width="2"/><text x="20" y="24.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="sans-serif">EB</text></svg>`
+            },
+            {
+                id: 'toyota', brand: 'Toyota', name: 'TOYOTA GR SUPRA', hp: 382, drive: 'RWD',
+                color: 0xef4444, accent: 0x111827, roughness: 0.2, metalness: 0.82,
+                style: 'gt', accel: 27, maxSpeed: 60, brake: 44, mass: 0.92, durability: 105, pitch: 72,
+                logoSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7"><ellipse cx="20" cy="20" rx="17" ry="12" fill="none" stroke="#e2e8f0" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="6" ry="11" fill="none" stroke="#e2e8f0" stroke-width="2"/><ellipse cx="20" cy="15.5" rx="12" ry="4.5" fill="none" stroke="#e2e8f0" stroke-width="2"/></svg>`
+            }
+        ];
+
+        const TRACK_MODES = [
+            { id: 'brake', label: 'Brake', icon: '🛑', title: 'BRAKE TEST', grip: 1.0 },
+            { id: 'ice', label: 'Ice', icon: '❄️', title: 'ICE BRAKE TEST', grip: 0.44 },
+            { id: 'pins', label: 'Pins', icon: '🎳', title: 'SMASH & BRAKE', grip: 0.95 }
+        ];
+
+        const CAM_MODES = ['Chase', 'Hood', 'Cinema'];
+
+        const carResults = VEHICLES.map(() => null);
+        let selectedCarIndex = 0;
+        let bestJumpDist = 0;
+        let currentModeIdx = 0;
+        let camModeIdx = 0;
+
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 768;
+        const isSmallViewport = window.innerWidth < 768;
+
+        // ---------- 2. PROCEDURAL PBR CANVAS TEXTURES ----------
+        function createWoodRampTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const g = c.getContext('2d');
+            g.fillStyle = '#c88b4b';
+            g.fillRect(0, 0, 512, 512);
+            for (let i = 0; i < 64; i++) {
+                const y = i * 8;
+                g.fillStyle = i % 2 === 0 ? 'rgba(120, 58, 15, 0.16)' : 'rgba(255, 232, 196, 0.12)';
+                g.fillRect(0, y, 512, 8);
+            }
+            g.fillStyle = 'rgba(20, 24, 32, 0.16)';
+            g.fillRect(145, 0, 34, 512);
+            g.fillRect(333, 0, 34, 512);
+            g.strokeStyle = 'rgba(55, 28, 8, 0.45)';
+            g.lineWidth = 3;
+            for (let y = 0; y < 512; y += 64) {
+                g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+            }
+            g.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            g.fillRect(244, 0, 24, 512);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(1, 14);
+            return tex;
+        }
+
+        function createBrakeChevronTexture(iceMode = false) {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 512;
+            const g = c.getContext('2d');
+            g.fillStyle = iceMode ? '#0c4a6e' : '#111827';
+            g.fillRect(0, 0, 256, 512);
+            for (let y = -64; y < 576; y += 64) {
+                g.fillStyle = iceMode ? '#38bdf8' : '#ef4444';
+                g.beginPath();
+                g.moveTo(0, y); g.lineTo(128, y + 36); g.lineTo(256, y);
+                g.lineTo(256, y + 24); g.lineTo(128, y + 60); g.lineTo(0, y + 24);
+                g.closePath(); g.fill();
+                g.fillStyle = iceMode ? '#e0f2fe' : '#f8fafc';
+                g.beginPath();
+                g.moveTo(0, y + 24); g.lineTo(128, y + 60); g.lineTo(256, y + 24);
+                g.lineTo(256, y + 38); g.lineTo(128, y + 74); g.lineTo(0, y + 38);
+                g.closePath(); g.fill();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 4);
+            return tex;
+        }
+
+        function createSignTexture(text, bg, fg) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 128;
+            const g = c.getContext('2d');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, 512, 128);
+            g.strokeStyle = '#ffffff';
+            g.lineWidth = 8;
+            g.strokeRect(6, 6, 500, 116);
+            g.fillStyle = fg;
+            g.font = '900 54px Oswald, sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(text, 256, 66);
+            return new THREE.CanvasTexture(c);
+        }
+
+        // ---------- 3. TRACK GEOMETRY (Z runs negative: 0 -> -480) ----------
+        const TRACK = {
+            halfWidth: 9.5,
+            deckStartZ: 12,
+            startZ: -8,
+            rampDropEndZ: -175,
+            launchStartZ: -175,
+            launchEndZ: -250,
+            gapEndZ: -345,
+            passLineZ: -485,
+            wallZ: -515,
+            deckEndZ: -523
+        };
+
+        function getRampY(z) {
+            if (z > TRACK.deckStartZ || z < TRACK.deckEndZ) return null;
+            if (z >= TRACK.rampDropEndZ) {
+                const t = Math.max(0, -z / -TRACK.rampDropEndZ);
+                return 80 - Math.sin(t * Math.PI * 0.5) * 48;
+            }
+            if (z >= TRACK.launchEndZ) {
+                const t = (TRACK.launchStartZ - z) / (TRACK.launchStartZ - TRACK.launchEndZ);
+                return 32 + Math.pow(t, 1.45) * 26;
+            }
+            if (z > TRACK.gapEndZ) return null;
+            return 42;
+        }
+
+        function getRampSlope(z) {
+            const dz = 0.6;
+            const y1 = getRampY(z + dz);
+            const y2 = getRampY(z - dz);
+            if (y1 !== null && y2 !== null) return Math.atan2(y2 - y1, dz * 2);
+            const yc = getRampY(z);
+            if (yc !== null && y1 !== null) return Math.atan2(yc - y1, dz);
+            if (yc !== null && y2 !== null) return Math.atan2(y2 - yc, dz);
+            return 0;
+        }
+
+        // ---------- 4. THREE.JS SCENE, SKY DOME & ADAPTIVE QUALITY ----------
+        const wrapper = document.getElementById('game-wrapper');
+        const container = document.getElementById('three-container');
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0012);
+
+        const camera = new THREE.PerspectiveCamera(64, wrapper.clientWidth / wrapper.clientHeight, 0.5, 1800);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallViewport ? 1.5 : 2));
+        renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        container.appendChild(renderer.domElement);
+
+        // Sky Gradient Dome
+        const skyGeo = new THREE.SphereGeometry(1200, 28, 20);
+        const skyCanvas = document.createElement('canvas');
+        skyCanvas.width = 16; skyCanvas.height = 256;
+        const sg = skyCanvas.getContext('2d');
+        const grad = sg.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.0, '#0f296b');
+        grad.addColorStop(0.35, '#1d6fe8');
+        grad.addColorStop(0.62, '#7dd3fc');
+        grad.addColorStop(1.0, '#fde68a');
+        sg.fillStyle = grad;
+        sg.fillRect(0, 0, 16, 256);
+        const skyMesh = new THREE.Mesh(
+            skyGeo,
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas), side: THREE.BackSide, depthWrite: false })
+        );
+        scene.add(skyMesh);
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0284c7, 0.55);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+        sunLight.position.set(120, 220, 80);
+        sunLight.castShadow = true;
+        const shadowRes = isSmallViewport ? 1024 : 2048;
+        sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+        const sc = sunLight.shadow.camera;
+        sc.left = sc.bottom = -30; sc.right = sc.top = 30; sc.far = 500;
+        sc.updateProjectionMatrix();
+        sunLight.shadow.bias = -0.0004;
+        scene.add(sunLight);
+        scene.add(sunLight.target);
+
+        // Reflections PMREM
+        const envScene = new THREE.Scene();
+        envScene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 24, 14), skyMesh.material));
+        const sunBall = new THREE.Mesh(new THREE.SphereGeometry(8, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        sunBall.position.set(45, 70, 30);
+        envScene.add(sunBall);
+        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene).texture;
+
+        // Ocean, Island Skyline & Clouds
+        const ocean = new THREE.Mesh(
+            new THREE.PlaneGeometry(3200, 3200),
+            new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.14, metalness: 0.55 })
+        );
+        ocean.rotation.x = -Math.PI / 2;
+        ocean.position.y = -110;
+        scene.add(ocean);
+
+        const wc = document.createElement('canvas');
+        wc.width = wc.height = 256;
+        const wg2 = wc.getContext('2d');
+        wg2.fillStyle = '#808080';
+        wg2.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 700; i++) {
+            wg2.fillStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)';
+            wg2.beginPath();
+            wg2.ellipse(Math.random() * 256, Math.random() * 256, 4 + Math.random() * 14, 2 + Math.random() * 4, 0, 0, 7);
+            wg2.fill();
+        }
+        const waveTex = new THREE.CanvasTexture(wc);
+        waveTex.wrapS = waveTex.wrapT = THREE.RepeatWrapping;
+        waveTex.repeat.set(45, 45);
+        ocean.material.bumpMap = waveTex;
+        ocean.material.bumpScale = 2.5;
+
+        const islandGroup = new THREE.Group();
+        islandGroup.position.set(-140, -108, -420);
+        islandGroup.add(new THREE.Mesh(
+            new THREE.CylinderGeometry(165, 195, 10, 18),
+            new THREE.MeshStandardMaterial({ color: 0xe2c799, roughness: 0.9 })
+        ));
+        const cityMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.45, metalness: 0.2 });
+        const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+        for (let i = 0; i < 36; i++) {
+            const w = 10 + Math.random() * 14;
+            const h = 14 + Math.random() * 58;
+            const d = 10 + Math.random() * 14;
+            const b = new THREE.Mesh(unitBoxGeo, cityMat);
+            b.scale.set(w, h, d);
+            const ang = Math.random() * Math.PI * 2;
+            const rad = Math.random() * 115;
+            b.position.set(Math.cos(ang) * rad, h / 2 + 4, Math.sin(ang) * rad);
+            islandGroup.add(b);
+        }
+        scene.add(islandGroup);
+
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.9 });
+        const cloudSphereGeo = new THREE.SphereGeometry(1, 8, 8);
+        for (let i = 0; i < 24; i++) {
+            const cg = new THREE.Group();
+            const count = 3 + Math.floor(Math.random() * 3);
+            for (let j = 0; j < count; j++) {
+                const rad = 12 + Math.random() * 10;
+                const puff = new THREE.Mesh(cloudSphereGeo, cloudMat);
+                puff.scale.set(rad, rad * 0.55, rad);
+                puff.position.set(j * 14 - 20, Math.random() * 6, Math.random() * 10);
+                cg.add(puff);
+            }
+            cg.position.set((Math.random() - 0.5) * 680, -25 + Math.random() * 180, -Math.random() * 680 + 60);
+            scene.add(cg);
+        }
+
+        const rockMat = new THREE.MeshStandardMaterial({ color: 0x4d6b57, roughness: 1, flatShading: true });
+        for (let i = 0; i < 12; i++) {
+            const h = 90 + Math.random() * 130;
+            const m = new THREE.Mesh(new THREE.ConeGeometry(80 + Math.random() * 70, h, 8, 3), rockMat);
+            m.position.set((i % 2 ? 1 : -1) * (330 + Math.random() * 280), -110 + h / 2, 100 - Math.random() * 900);
+            scene.add(m);
+        }
+
+        // ---------- 5. BUILD RAMP, GANTRY, DISTANCE LINES & PINS ----------
+        const woodTex = createWoodRampTexture();
+        woodTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        const rampMat = new THREE.MeshStandardMaterial({
+            map: woodTex, bumpMap: woodTex, bumpScale: 0.06,
+            roughness: 0.58, metalness: 0.12, side: THREE.DoubleSide
+        });
+        const railMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.85 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x713f12, roughness: 0.35 });
+
+        function buildUShapedSection(zStart, zEnd, steps) {
+            const w = TRACK.halfWidth;
+            const wallH = 3.8;
+            for (let i = 0; i < steps; i++) {
+                const z0 = zStart + (zEnd - zStart) * (i / steps);
+                const z1 = zStart + (zEnd - zStart) * ((i + 1) / steps);
+                const y0 = getRampY(z0);
+                const y1 = getRampY(z1);
+                if (y0 === null || y1 === null) continue;
+                const segLen = Math.hypot(z1 - z0, y1 - y0) + 0.25;
+                const midZ = (z0 + z1) / 2;
+                const midY = (y0 + y1) / 2;
+                const slope = Math.atan2(y1 - y0, z0 - z1);
+
+                const segGroup = new THREE.Group();
+                segGroup.position.set(0, midY, midZ);
+                segGroup.rotation.x = slope;
+
+                const deck = new THREE.Mesh(new THREE.BoxGeometry(w * 1.52, 0.85, segLen), rampMat);
+                deck.position.y = -0.42;
+                deck.receiveShadow = true;
+                segGroup.add(deck);
+
+                if (i % 3 === 0) {
+                    const rib = new THREE.Mesh(new THREE.BoxGeometry(w * 1.6, 1.4, 0.65), steelMat);
+                    rib.position.y = -1.2;
+                    segGroup.add(rib);
+                }
+
+                [-1, 1].forEach((side) => {
+                    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.9, wallH, segLen), rampMat);
+                    wall.position.set(side * (w * 0.88), wallH * 0.42, 0);
+                    wall.rotation.z = side * -0.48;
+                    segGroup.add(wall);
+
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, segLen), railMat);
+                    rail.position.set(side * (w * 1.08), wallH * 0.92, 0);
+                    segGroup.add(rail);
+                });
+
+                scene.add(segGroup);
+            }
+        }
+
+        buildUShapedSection(TRACK.deckStartZ, TRACK.launchEndZ, 44);
+        buildUShapedSection(TRACK.gapEndZ, TRACK.deckEndZ, 22);
+
+        // Support Pillars
+        const pillarGeo = new THREE.CylinderGeometry(0.7, 1.1, 1, 10);
+        const beamGeo = new THREE.BoxGeometry(14, 0.6, 0.6);
+        for (let z = -10; z > TRACK.wallZ; z -= 30) {
+            const y = getRampY(z);
+            if (y === null) continue;
+            [-7, 7].forEach((x) => {
+                const h = y + 108;
+                const p = new THREE.Mesh(pillarGeo, steelMat);
+                p.scale.y = h;
+                p.position.set(x, y - 2 - h / 2, z);
+                scene.add(p);
+            });
+            for (let yy = y - 14; yy > -100; yy -= 24) {
+                const beam = new THREE.Mesh(beamGeo, steelMat);
+                beam.position.set(0, yy, z);
+                scene.add(beam);
+            }
+        }
+
+        // Launch Lip Trim
+        const lipTrim = new THREE.Mesh(new THREE.BoxGeometry(TRACK.halfWidth * 1.6, 0.55, 1.4), trimMat);
+        lipTrim.position.set(0, getRampY(TRACK.launchEndZ) + 0.15, TRACK.launchEndZ);
+        scene.add(lipTrim);
+
+        // Brake Zone Deck Overlay (switches texture between Brake & Ice)
+        const normalChevronTex = createBrakeChevronTexture(false);
+        const iceChevronTex = createBrakeChevronTexture(true);
+        const brakeDeckMat = new THREE.MeshStandardMaterial({ map: normalChevronTex, roughness: 0.5, metalness: 0.1 });
+        const brakeChevronDeck = new THREE.Mesh(new THREE.PlaneGeometry(TRACK.halfWidth * 1.38, 134), brakeDeckMat);
+        brakeChevronDeck.rotation.x = -Math.PI / 2;
+        brakeChevronDeck.position.set(0, 42.06, -415);
+        brakeChevronDeck.receiveShadow = true;
+        scene.add(brakeChevronDeck);
+
+        // Overhead "BRAKE ZONE" Gantry Arch
+        const gantryGroup = new THREE.Group();
+        gantryGroup.position.set(0, 42, -348);
+        [-8.2, 8.2].forEach((gx) => {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.7, 9, 0.7), steelMat);
+            post.position.set(gx, 4.5, 0);
+            gantryGroup.add(post);
+        });
+        const gantryBar = new THREE.Mesh(new THREE.BoxGeometry(17.4, 0.9, 0.9), steelMat);
+        gantryBar.position.set(0, 8.8, 0);
+        gantryGroup.add(gantryBar);
+        const gantrySignMat = new THREE.MeshBasicMaterial({ map: createSignTexture('BRAKE ZONE  ▼', '#b91c1c', '#ffffff') });
+        const gantrySign = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.8), gantrySignMat);
+        gantrySign.position.set(0, 8.8, 0.5);
+        gantryGroup.add(gantrySign);
+        scene.add(gantryGroup);
+
+        // Distance lines before PASS line
+        [
+            { z: -395, color: 0x38bdf8 },
+            { z: -440, color: 0xfacc15 }
+        ].forEach((d) => {
+            const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(TRACK.halfWidth * 1.4, 0.16, 1.0),
+                new THREE.MeshBasicMaterial({ color: d.color })
+            );
+            stripe.position.set(0, 42.08, d.z);
+            scene.add(stripe);
+        });
+
+        // Glowing Green PASS / STOP BEFORE Line
+        const passLine = new THREE.Mesh(
+            new THREE.BoxGeometry(TRACK.halfWidth * 1.5, 0.35, 2.2),
+            new THREE.MeshBasicMaterial({ color: 0x22c55e })
+        );
+        passLine.position.set(0, 42.16, TRACK.passLineZ);
+        scene.add(passLine);
+
+        // Best Jump Record Marker Flag
+        const bestFlagGroup = new THREE.Group();
+        const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 6, 8), steelMat);
+        flagPole.position.y = 3;
+        const flagCloth = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 0.15), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        flagCloth.position.set(1.4, 5.2, 0);
+        bestFlagGroup.add(flagPole, flagCloth);
+        bestFlagGroup.visible = false;
+        scene.add(bestFlagGroup);
+
+        // Concrete Crash Barrier at End of Brake Zone
+        const wallMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(TRACK.halfWidth * 2.2, 11, 4),
+            new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })
+        );
+        wallMesh.position.set(0, 47.5, TRACK.wallZ);
+        scene.add(wallMesh);
+        for (let i = -3; i <= 3; i++) {
+            const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(1.4, 10.5, 4.2),
+                new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0x0f172a })
+            );
+            stripe.position.set(i * 2.4, 47.5, TRACK.wallZ);
+            scene.add(stripe);
+        }
+
+        // Ground Contact Shadow under the car
+        const shadowCanvas = document.createElement('canvas');
+        shadowCanvas.width = shadowCanvas.height = 128;
+        const shg = shadowCanvas.getContext('2d');
+        const shGrad = shg.createRadialGradient(64, 64, 12, 64, 64, 60);
+        shGrad.addColorStop(0, 'rgba(0,0,0,0.65)');
+        shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        shg.fillStyle = shGrad;
+        shg.fillRect(0, 0, 128, 128);
+        const contactShadow = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.2, 6.8),
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+        );
+        contactShadow.rotation.x = -Math.PI / 2;
+        scene.add(contactShadow);
+
+        // Smash Pins Mode Objects
+        const bowlingPins = [];
+        const pinBodyGeo = new THREE.CylinderGeometry(0.45, 0.72, 3.2, 12);
+        const pinHeadGeo = new THREE.SphereGeometry(0.5, 10, 10);
+        const pinMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
+        const pinStripeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
+        const pinStripeGeo = new THREE.CylinderGeometry(0.52, 0.5, 0.55, 12);
+
+        function clearPins() {
+            bowlingPins.forEach((p) => scene.remove(p.mesh));
+            bowlingPins.length = 0;
+        }
+        function spawnPins() {
+            clearPins();
+            if (TRACK_MODES[currentModeIdx].id !== 'pins') return;
+            const rows = [
+                { z: -375, xs: [0] },
+                { z: -383, xs: [-1.8, 1.8] },
+                { z: -391, xs: [-3.6, 0, 3.6] },
+                { z: -399, xs: [-5.2, -1.8, 1.8, 5.2] }
+            ];
+            rows.forEach((r) => r.xs.forEach((x) => {
+                const g = new THREE.Group();
+                const body = new THREE.Mesh(pinBodyGeo, pinMat);
+                body.position.y = 1.6;
+                body.castShadow = true;
+                const stripe = new THREE.Mesh(pinStripeGeo, pinStripeMat);
+                stripe.position.y = 2.6;
+                const head = new THREE.Mesh(pinHeadGeo, pinMat);
+                head.position.y = 3.35;
+                g.add(body, stripe, head);
+                g.position.set(x, 42.08, r.z);
+                scene.add(g);
+                bowlingPins.push({ mesh: g, hit: false, vx: 0, vy: 0, vz: 0, spin: 0 });
+            }));
+        }
+
+        // ---------- 6. PARTICLES & POOLED SKID MARKS (Zero-Leak) ----------
+        const smoke = [];
+        const smokeGeo = new THREE.SphereGeometry(0.42, 8, 8);
+        function spawnSmoke(x, y, z) {
+            if (smoke.length > 48) return;
+            const m = new THREE.Mesh(smokeGeo, new THREE.MeshLambertMaterial({ color: 0xe5e7eb, transparent: true, opacity: 0.45, depthWrite: false }));
+            m.position.set(x + (Math.random() - 0.5) * 1.8, y + 0.3, z + 2);
+            scene.add(m);
+            smoke.push(m);
+        }
+
+        const skidMarks = [];
+        const skidGeo = new THREE.PlaneGeometry(0.38, 1.7);
+        const skidMat = new THREE.MeshBasicMaterial({ color: 0x09090b, transparent: true, opacity: 0.58, depthWrite: false });
+        let lastSkidZ = 999;
+        function spawnSkidMarks(x, y, z, pitch) {
+            if (Math.abs(z - lastSkidZ) < 1.35) return;
+            lastSkidZ = z;
+            [-0.95, 0.95].forEach((offset) => {
+                const m = new THREE.Mesh(skidGeo, skidMat);
+                m.position.set(x + offset, y + 0.11, z);
+                m.rotation.x = -Math.PI / 2 + pitch;
+                scene.add(m);
+                skidMarks.push(m);
+                if (skidMarks.length > 76) {
+                    const old = skidMarks.shift();
+                    scene.remove(old);
+                }
+            });
+        }
+        function clearSkidMarks() {
+            skidMarks.forEach((m) => scene.remove(m));
+            skidMarks.length = 0;
+            lastSkidZ = 999;
+        }
+
+        const sparks = [];
+        const sparkGeo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+        const sparkMatCache = new Map();
+        function getSparkMat(color) {
+            if (!sparkMatCache.has(color)) {
+                sparkMatCache.set(color, new THREE.MeshBasicMaterial({ color }));
+            }
+            return sparkMatCache.get(color);
+        }
+        function spawnSparks(pos, color, count = 18) {
+            const mat = getSparkMat(color);
+            for (let i = 0; i < count; i++) {
+                if (sparks.length > 110) break;
+                const m = new THREE.Mesh(sparkGeo, mat);
+                m.position.copy(pos);
+                scene.add(m);
+                sparks.push({
+                    mesh: m,
+                    vx: (Math.random() - 0.5) * 30,
+                    vy: Math.random() * 20 + 4,
+                    vz: (Math.random() - 0.5) * 30,
+                    life: 0.65 + Math.random() * 0.55
+                });
+            }
+        }
+
+        // ---------- 7. DETAILED 3D CAR BUILDER WITH CLEAN DISPOSAL ----------
+        let carMesh = new THREE.Group();
+        let chassisMesh = null;
+        let cabinMesh = null;
+        let hoodMesh = null;
+        let spoilerMesh = null;
+        let wheels = [];
+        let jetFlame = null;
+        let brakeLightMat = null;
+        const carOwnedResources = [];
+        scene.add(carMesh);
+
+        function disposeCurrentCar() {
+            scene.remove(carMesh);
+            carOwnedResources.forEach((r) => { if (r && typeof r.dispose === 'function') r.dispose(); });
+            carOwnedResources.length = 0;
+            wheels = [];
+            hoodMesh = null;
+            spoilerMesh = null;
+        }
+
+        function build3DCar(spec) {
+            disposeCurrentCar();
+            carMesh = new THREE.Group();
+            const trackRes = (r) => { carOwnedResources.push(r); return r; };
+            const M = (o) => trackRes(new THREE.MeshStandardMaterial(o));
+            const paint = trackRes(new THREE.MeshPhysicalMaterial({
+                color: spec.color, metalness: spec.metalness * 0.75, roughness: spec.roughness,
+                clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3
+            }));
+            const glass = trackRes(new THREE.MeshPhysicalMaterial({
+                color: 0x0b1220, metalness: 0.9, roughness: 0.02, envMapIntensity: 1.8
+            }));
+            const dark = M({ color: 0x0b0f17, roughness: 0.5, metalness: 0.4 });
+            const chrome = M({ color: 0xe5e7eb, metalness: 1, roughness: 0.12 });
+            brakeLightMat = trackRes(new THREE.MeshBasicMaterial({ color: 0x7f1d1d }));
+
+            const st = spec.style, isSUV = st === 'suv', isSuper = st === 'supercar';
+            const L = isSUV ? 4.8 : 5.0, W = isSuper ? 2.3 : 2.15, r = isSUV ? 0.6 : 0.5;
+            const bottom = 0.36, nose = isSUV ? 1.35 : (isSuper ? 0.68 : 0.9), deck = isSUV ? 1.7 : (isSuper ? 1.15 : 1.14);
+
+            function solid(shape, width, mat, bevel) {
+                const g = trackRes(new THREE.ExtrudeGeometry(shape, {
+                    depth: width - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
+                    bevelSegments: 3, curveSegments: 14
+                }));
+                g.translate(0, 0, -(width - bevel * 2) / 2);
+                g.rotateY(Math.PI / 2);
+                const m = new THREE.Mesh(g, mat);
+                m.castShadow = true;
+                return m;
+            }
+            function box(w, h, d, mat, x, y, z, parent) {
+                const g = trackRes(new THREE.BoxGeometry(w, h, d));
+                const m = new THREE.Mesh(g, mat);
+                m.position.set(x, y, z);
+                m.castShadow = true;
+                (parent || carMesh).add(m);
+                return m;
+            }
+
+            // Side profile chassis with wheel arches
+            const body = new THREE.Shape();
+            const R = r + 0.1, a = Math.asin((bottom - r) / R);
+            body.moveTo(-L / 2, bottom);
+            [-1.55, 1.55].forEach((wx) => body.absarc(wx, r, R, Math.PI - a, a, true));
+            body.lineTo(L / 2, bottom);
+            body.quadraticCurveTo(L / 2 + 0.08, nose, L / 2 - 0.35, nose);
+            body.quadraticCurveTo(1.6, nose + 0.22, 0.95, nose + 0.28);
+            body.lineTo(-1.5, deck);
+            body.quadraticCurveTo(-L / 2, deck, -L / 2, deck - 0.3);
+            body.lineTo(-L / 2, bottom);
+            chassisMesh = solid(body, W, paint, 0.09);
+            carMesh.add(chassisMesh);
+
+            // Detachable hood panel for crash realism
+            hoodMesh = box(W * 0.72, 0.06, 1.4, paint, 0, nose + 0.18, -1.65);
+
+            // Glass cabin
+            const base = nose + 0.24, top = base + (isSUV ? 0.85 : (isSuper ? 0.45 : 0.6));
+            const front = isSUV ? 1.0 : 0.95, rear = isSUV ? -2.25 : (st === 'sedan' ? -1.7 : -1.95);
+            const roofF = isSUV ? 0.7 : 0.15, roofR = isSUV ? -2.1 : -0.85;
+            const cab = new THREE.Shape();
+            cab.moveTo(front, base);
+            cab.quadraticCurveTo(roofF + 0.3, top, roofF, top);
+            cab.lineTo(roofR, top);
+            cab.quadraticCurveTo(roofR - 0.45, top - 0.05, rear, base - 0.05);
+            cab.lineTo(front, base);
+            cabinMesh = new THREE.Group();
+            cabinMesh.add(solid(cab, W * 0.8, glass, 0.07));
+            box(W * 0.7, 0.07, roofF - roofR, paint, 0, top + 0.05, -(roofF + roofR) / 2, cabinMesh);
+            carMesh.add(cabinMesh);
+
+            const fz = -L / 2 - 0.08, bz = L / 2 + 0.08;
+            box(W * 0.5, 0.26, 0.1, dark, 0, bottom + 0.22, fz);
+            box(W * 0.94, 0.09, 0.4, dark, 0, bottom - 0.02, fz + 0.2);
+            box(W * 0.8, 0.2, 0.3, dark, 0, bottom + 0.05, bz - 0.15);
+            box(W * 0.78, 0.07, 0.08, brakeLightMat, 0, deck - 0.28, bz);
+
+            const headMat = trackRes(new THREE.MeshBasicMaterial({ color: 0xf8fbff }));
+            const pipeGeo = trackRes(new THREE.CylinderGeometry(0.11, 0.11, 0.3, 14));
+            [-1, 1].forEach((k) => {
+                box(0.46, 0.11, 0.1, headMat, k * W * 0.32, nose - 0.18, fz);
+                box(0.34, 0.14, 0.1, brakeLightMat, k * W * 0.36, deck - 0.28, bz + 0.01);
+                box(0.3, 0.16, 0.22, paint, k * (W / 2 + 0.14), base + 0.1, -0.85);
+                box(0.07, 0.14, 2.1, dark, k * (W / 2), bottom + 0.06, 0);
+                const pipe = new THREE.Mesh(pipeGeo, chrome);
+                pipe.rotation.x = Math.PI / 2;
+                pipe.position.set(k * 0.6, bottom + 0.04, bz);
+                carMesh.add(pipe);
+            });
+
+            if (isSuper || st === 'gt') {
+                spoilerMesh = new THREE.Group();
+                box(W * 1.02, 0.07, 0.42, dark, 0, deck + 0.34, L / 2 - 0.25, spoilerMesh);
+                [-0.65, 0.65].forEach((x) => box(0.08, 0.36, 0.2, dark, x, deck + 0.15, L / 2 - 0.25, spoilerMesh));
+                carMesh.add(spoilerMesh);
+            }
+
+            const flameGeo = trackRes(new THREE.ConeGeometry(0.36, 3.3, 14));
+            flameGeo.rotateX(Math.PI / 2);
+            const flameMat = trackRes(new THREE.MeshBasicMaterial({
+                color: 0xfb923c, transparent: true, opacity: 0.88,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            jetFlame = new THREE.Mesh(flameGeo, flameMat);
+            jetFlame.position.set(0, 0.65, bz + 1.65);
+            jetFlame.visible = false;
+            carMesh.add(jetFlame);
+
+            const rubber = M({ color: 0x0a0a0a, roughness: 0.95 });
+            const disc = M({ color: 0x9ca3af, metalness: 1, roughness: 0.35 });
+            const caliper = M({ color: 0xdc2626, metalness: 0.5, roughness: 0.3 });
+            const tireGeo = trackRes(new THREE.TorusGeometry(r - 0.15, 0.15, 12, 26));
+            const discGeo = trackRes(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.05, 20));
+            const capGeo = trackRes(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 16));
+            const ringGeo = trackRes(new THREE.TorusGeometry(r * 0.64, 0.035, 8, 24));
+
+            [-1.55, 1.55].forEach((z) => [-1, 1].forEach((k) => {
+                const hub = new THREE.Group(), spin = new THREE.Group();
+                hub.position.set(k * (W / 2 - 0.1), r, z);
+                const tire = new THREE.Mesh(tireGeo, rubber);
+                tire.rotation.y = Math.PI / 2;
+                tire.scale.z = 1.4;
+                tire.castShadow = true;
+                spin.add(tire);
+
+                const dm = new THREE.Mesh(discGeo, disc);
+                dm.rotation.z = Math.PI / 2;
+                spin.add(dm);
+
+                const cm = new THREE.Mesh(capGeo, chrome);
+                cm.rotation.z = Math.PI / 2;
+                cm.position.x = k * 0.17;
+                spin.add(cm);
+
+                const ring = new THREE.Mesh(ringGeo, chrome);
+                ring.rotation.y = Math.PI / 2;
+                ring.position.x = k * 0.17;
+                spin.add(ring);
+
+                for (let i = 0; i < 5; i++) {
+                    const arm = new THREE.Group();
+                    arm.rotation.x = i * Math.PI * 0.4;
+                    box(0.05, r * 0.62, 0.08, chrome, k * 0.16, r * 0.31, 0, arm);
+                    spin.add(arm);
+                }
+                hub.add(spin);
+                box(0.09, 0.2, 0.14, caliper, k * 0.08, 0.08, 0.2, hub);
+                carMesh.add(hub);
+                wheels.push({ hub, spin, front: z < 0 });
+            }));
+
+            scene.add(carMesh);
+        }
+
+        // ---------- 8. PROCEDURAL WEB AUDIO (6-SPEED GEARS, SCREECH, WIND, CRASH, CHIME) ----------
+        let audioCtx = null;
+        let soundEnabled = true;
+        let engineOsc = null;
+        let engineGain = null;
+        let screechGain = null;
+        let windGain = null;
+        let lastGear = 1;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    audioCtx = new AC();
+
+                    // Engine oscillator
+                    engineOsc = audioCtx.createOscillator();
+                    engineGain = audioCtx.createGain();
+                    engineOsc.type = 'sawtooth';
+                    engineGain.gain.value = 0;
+                    const engFilter = audioCtx.createBiquadFilter();
+                    engFilter.type = 'lowpass';
+                    engFilter.frequency.value = 380;
+                    engineOsc.connect(engFilter);
+                    engFilter.connect(engineGain);
+                    engineGain.connect(audioCtx.destination);
+                    engineOsc.start();
+
+                    // Shared white noise buffer for tire screech & wind rush
+                    const bufSize = audioCtx.sampleRate * 1.5;
+                    const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                    const data = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+                    const screechSrc = audioCtx.createBufferSource();
+                    screechSrc.buffer = noiseBuf;
+                    screechSrc.loop = true;
+                    const screechFilter = audioCtx.createBiquadFilter();
+                    screechFilter.type = 'bandpass';
+                    screechFilter.frequency.value = 1150;
+                    screechFilter.Q.value = 5.5;
+                    screechGain = audioCtx.createGain();
+                    screechGain.gain.value = 0;
+                    screechSrc.connect(screechFilter);
+                    screechFilter.connect(screechGain);
+                    screechGain.connect(audioCtx.destination);
+                    screechSrc.start();
+
+                    const windSrc = audioCtx.createBufferSource();
+                    windSrc.buffer = noiseBuf;
+                    windSrc.loop = true;
+                    const windFilter = audioCtx.createBiquadFilter();
+                    windFilter.type = 'lowpass';
+                    windFilter.frequency.value = 480;
+                    windGain = audioCtx.createGain();
+                    windGain.gain.value = 0;
+                    windSrc.connect(windFilter);
+                    windFilter.connect(windGain);
+                    windGain.connect(audioCtx.destination);
+                    windSrc.start();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (_) {}
+        }
+
+        function updateEngineAudio(speed, gas, boost, brakingOnGround, airborne) {
+            if (!audioCtx || !engineGain) return;
+            const now = audioCtx.currentTime;
+            if (!soundEnabled || state.ended) {
+                engineGain.gain.setTargetAtTime(0, now, 0.06);
+                if (screechGain) screechGain.gain.setTargetAtTime(0, now, 0.05);
+                if (windGain) windGain.gain.setTargetAtTime(0, now, 0.06);
+                return;
+            }
+            const car = VEHICLES[selectedCarIndex];
+            const ratio = Math.min(0.999, Math.abs(speed) / car.maxSpeed);
+            const gear = Math.min(6, Math.floor(ratio * 6) + 1);
+            const gearProgress = (ratio * 6) - (gear - 1);
+            if (gear > lastGear && (gas || boost)) {
+                // Brief subtle pitch dip on upshift
+                engineOsc.frequency.setTargetAtTime(car.pitch * 0.9, now, 0.015);
+            }
+            lastGear = gear;
+
+            const rpmFreq = car.pitch + (gear * 9) + gearProgress * 95 + (boost ? 38 : 0);
+            engineOsc.frequency.setTargetAtTime(rpmFreq, now, 0.04);
+            engineGain.gain.setTargetAtTime(gas || boost ? 0.075 : 0.015, now, 0.06);
+
+            if (screechGain) {
+                const sVol = brakingOnGround && Math.abs(speed) > 12 ? Math.min(0.06, Math.abs(speed) * 0.0008) : 0;
+                screechGain.gain.setTargetAtTime(sVol, now, 0.04);
+            }
+            if (windGain) {
+                const wVol = airborne && Math.abs(speed) > 20 ? Math.min(0.09, Math.abs(speed) * 0.0012) : 0;
+                windGain.gain.setTargetAtTime(wVol, now, 0.08);
+            }
+        }
+
+        function playTone(type, f1, f2, dur, vol = 0.25) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(f1, now);
+                o.frequency.exponentialRampToValueAtTime(Math.max(18, f2), now + dur);
+                g.gain.setValueAtTime(vol, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(now); o.stop(now + dur + 0.02);
+            } catch (_) {}
+        }
+
+        function playCrash() { playTone('triangle', 125, 22, 0.48, 0.36); }
+        function playThud() { playTone('sine', 95, 32, 0.18, 0.22); }
+        function playPinHit() { playTone('square', 360, 140, 0.11, 0.12); }
+        function playPassFanfare() {
+            if (!soundEnabled || !audioCtx) return;
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                setTimeout(() => playTone('triangle', freq, freq, 0.28, 0.14), idx * 70);
+            });
+        }
+
+        function vibrate(ms) {
+            if (!navigator.vibrate) return;
+            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+            try { navigator.vibrate(ms); } catch (_) {}
+        }
+
+        // ---------- 9. DEBRIS, POPUPS & AUTO CHALLENGE ----------
+        const debris = [];
+        let popupTimer = 0;
+        function popup(text, colorClass = 'text-amber-300') {
+            const el = document.getElementById('popup');
+            el.className = `absolute left-0 right-0 z-20 px-4 text-center pointer-events-none font-shorts italic text-3xl sm:text-5xl text-stroke ${colorClass}`;
+            el.textContent = text;
+            el.classList.remove('animate-pop');
+            void el.offsetWidth;
+            el.classList.add('animate-pop');
+            popupTimer = 1.35;
+        }
+
+        function addDebris(mesh, fire = false) {
+            debris.push({
+                mesh, fire,
+                life: fire ? 0.55 + Math.random() * 0.65 : 7,
+                v: new THREE.Vector3((Math.random() - 0.5) * 26, 6 + Math.random() * 18, 4 + Math.random() * 22),
+                spin: Math.random() * 12 - 6
+            });
+        }
+
+        function explodeCar(color) {
+            wheels.forEach((w) => { scene.attach(w.hub); addDebris(w.hub); });
+            wheels = [];
+            if (hoodMesh) { scene.attach(hoodMesh); addDebris(hoodMesh); hoodMesh = null; }
+            if (spoilerMesh) { scene.attach(spoilerMesh); addDebris(spoilerMesh); spoilerMesh = null; }
+            if (cabinMesh) cabinMesh.visible = false;
+
+            const shardMat = new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.25 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.9, roughness: 0.05 });
+            const shardGeo = new THREE.BoxGeometry(0.55, 0.08, 0.45);
+            const fireGeo = new THREE.SphereGeometry(0.75, 8, 8);
+
+            for (let i = 0; i < 36; i++) {
+                const glassy = i % 3 === 0;
+                const m = new THREE.Mesh(shardGeo, glassy ? glassMat : shardMat);
+                m.scale.set(0.6 + Math.random(), 1, 0.6 + Math.random());
+                m.position.set(state.x + Math.random() * 2 - 1, state.y + 1, state.z);
+                scene.add(m);
+                addDebris(m);
+            }
+            for (let i = 0; i < 22; i++) {
+                const m = new THREE.Mesh(fireGeo, new THREE.MeshBasicMaterial({
+                    color: i % 2 ? 0xff7a00 : 0xffd000,
+                    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                m.scale.setScalar(0.7 + Math.random() * 0.7);
+                m.position.set(state.x + Math.random() * 2.5 - 1.25, state.y + 1 + Math.random(), state.z);
+                scene.add(m);
+                addDebris(m, true);
+            }
+        }
+
+        function updateDebris(dt) {
+            for (let i = debris.length - 1; i >= 0; i--) {
+                const d = debris[i], p = d.mesh.position;
+                d.life -= dt;
+                d.v.y -= (d.fire ? 8 : 36) * dt;
+                p.addScaledVector(d.v, d.fire ? dt * 0.35 : dt);
+                if (d.fire) {
+                    d.mesh.scale.multiplyScalar(1 + 1.5 * dt);
+                    d.mesh.material.opacity = Math.max(0, d.life);
+                } else {
+                    if (p.y < 42.3 && p.y > 40 && p.z <= TRACK.gapEndZ && p.z >= TRACK.deckEndZ && Math.abs(p.x) < 9.2) {
+                        p.y = 42.3; d.v.y *= -0.4; d.v.x *= 0.9; d.v.z *= 0.9; d.spin *= 0.9;
+                    }
+                    d.mesh.rotation.x += d.spin * dt;
+                    d.mesh.rotation.z += d.spin * 0.6 * dt;
+                }
+                if (d.life <= 0) { scene.remove(d.mesh); debris.splice(i, 1); }
+            }
+        }
+
+        const auto = { on: false, n: 0, passed: 0, wait: 0, target: 58, log: [] };
+        function autoRun() {
+            selectedCarIndex = auto.n;
+            resetGame();
+            auto.wait = 0;
+            const c = VEHICLES[selectedCarIndex];
+            auto.target = c.maxSpeed * (0.94 + Math.random() * 0.06);
+            popup(`${auto.n + 1}/${VEHICLES.length}  CAN IT STOP?`);
+        }
+        function stopAuto() {
+            auto.on = false;
+            controls.gas = controls.brake = false;
+            document.getElementById('autoBtn').textContent = '▶ Auto';
+        }
+        function showFinalScorecard() {
+            const modal = document.getElementById('scorecardModal');
+            const rows = document.getElementById('scorecardRows');
+            document.getElementById('scorecardSummary').textContent =
+                `${auto.passed} of ${VEHICLES.length} cars passed the ${TRACK_MODES[currentModeIdx].title}!`;
+            rows.innerHTML = '';
+            auto.log.forEach((item) => {
+                const car = VEHICLES[item.index];
+                const badge = item.pass
+                    ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full text-[10px] font-black">PASS</span>'
+                    : `<span class="bg-rose-500/20 text-rose-300 border border-rose-400/40 px-2 py-0.5 rounded-full text-[10px] font-black">${item.tag}</span>`;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-2.5 py-2';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="shrink-0 w-7 h-7 flex items-center justify-center">${car.logoSvg}</div>
+                        <div class="truncate">
+                            <div class="text-xs font-bold text-white truncate">${car.name}</div>
+                            <div class="text-[10px] text-white/65">${item.peakKmh} KM/H • Air ${item.airDist.toFixed(1)}m</div>
+                        </div>
+                    </div>
+                    <div class="shrink-0 ml-2">${badge}</div>
+                `;
+                rows.appendChild(row);
+            });
+            modal.classList.remove('hidden');
+        }
+        function autoDrive(rawDt) {
+            if (!auto.on) return;
+            const landed = state.z < TRACK.gapEndZ && state.grounded;
+            controls.gas = !state.ended && state.z > TRACK.launchEndZ && -state.vz < auto.target;
+            controls.brake = !state.ended && landed;
+            if (state.z > TRACK.launchEndZ && -state.vz > auto.target) state.vz = -auto.target;
+            if (!state.ended) return;
+            auto.wait += rawDt;
+            if (auto.wait < 2.8) return;
+            if (carResults[selectedCarIndex] === 'pass') auto.passed++;
+            auto.log.push({
+                index: selectedCarIndex,
+                pass: carResults[selectedCarIndex] === 'pass',
+                tag: state.lastTag || 'FAIL',
+                peakKmh: Math.round(state.peakSpeed * 3.6),
+                airDist: state.jumpDist
+            });
+            if (++auto.n < VEHICLES.length) return autoRun();
+            stopAuto();
+            showFinalScorecard();
+        }
+
+        // ---------- 10. PHYSICS STATE & GAME LOOP ----------
+        const controls = { gas: false, brake: false, left: false, right: false, nitro: false };
+        let gyroEnabled = false;
+        let gyroSteer = 0;
+
+        let state = {
+            x: 0, y: 80, z: TRACK.startZ,
+            vx: 0, vy: 0, vz: 0,
+            pitch: 0, roll: 0,
+            suspension: 0,
+            crumple: 0,
+            grounded: true,
+            nitro: 100,
+            health: 100,
+            maxHealth: 100,
+            jumpStartZ: null,
+            jumpDist: 0,
+            peakSpeed: 0,
+            pinsHit: 0,
+            landedAfterGap: false,
+            stopTimer: 0,
+            slowMoTimer: 0,
+            ended: false,
+            shake: 0,
+            lastTag: ''
+        };
+
+        function resetGame() {
+            const c = VEHICLES[selectedCarIndex];
+            build3DCar(c);
+            debris.forEach((d) => scene.remove(d.mesh));
+            debris.length = 0;
+            clearSkidMarks();
+            spawnPins();
+            lastGear = 1;
+
+            const mode = TRACK_MODES[currentModeIdx];
+            brakeDeckMat.map = mode.id === 'ice' ? iceChevronTex : normalChevronTex;
+            brakeDeckMat.roughness = mode.id === 'ice' ? 0.14 : 0.5;
+            brakeDeckMat.needsUpdate = true;
+
+            state = {
+                x: 0, y: getRampY(TRACK.startZ), z: TRACK.startZ,
+                vx: 0, vy: 0, vz: 0,
+                pitch: getRampSlope(TRACK.startZ), roll: 0,
+                suspension: 0, crumple: 0,
+                grounded: true,
+                nitro: 100,
+                health: c.durability,
+                maxHealth: c.durability,
+                jumpStartZ: null,
+                jumpDist: 0,
+                peakSpeed: 0,
+                pinsHit: 0,
+                landedAfterGap: false,
+                stopTimer: 0,
+                slowMoTimer: 0,
+                ended: false,
+                shake: 0,
+                lastTag: ''
+            };
+            document.getElementById('resultBanner').classList.add('hidden');
+            document.getElementById('slowMoBadge').classList.add('hidden');
+            document.getElementById('scorecardModal').classList.add('hidden');
+            renderBrandBar();
+        }
+
+        function triggerResult(isPass, title, sub, tag) {
+            if (state.ended) return;
+            state.ended = true;
+            state.lastTag = tag || (isPass ? 'PASS' : 'FAIL');
+            carResults[selectedCarIndex] = isPass ? 'pass' : 'fail';
+            renderBrandBar();
+
+            if (isPass) playPassFanfare();
+
+            document.getElementById('resultEmoji').textContent = isPass ? '✅' : (tag === 'CRASH' ? '💥' : '❌');
+            const t = document.getElementById('resultTitle');
+            t.textContent = title;
+            t.className = `font-shorts text-3xl sm:text-5xl text-stroke uppercase tracking-wider text-center ${isPass ? 'text-emerald-400' : 'text-red-500'}`;
+            document.getElementById('resultSub').textContent = sub;
+
+            document.getElementById('statPeak').textContent = `${Math.round(state.peakSpeed * 3.6)} KM/H`;
+            document.getElementById('statAir').textContent = `${state.jumpDist.toFixed(1)} M`;
+            const margin = state.z - TRACK.passLineZ;
+            document.getElementById('statMargin').textContent = state.landedAfterGap
+                ? (margin >= 0 ? `+${margin.toFixed(1)}M` : `${margin.toFixed(1)}M`)
+                : '--';
+
+            document.getElementById('resultBanner').classList.remove('hidden');
+        }
+
+        function renderBrandBar() {
+            const bar = document.getElementById('carSelectorBar');
+            bar.innerHTML = '';
+            VEHICLES.forEach((car, i) => {
+                const btn = document.createElement('button');
+                const res = carResults[i];
+                btn.title = car.name;
+                btn.className = `arcade-btn shrink-0 snap-center relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-slate-900/80 backdrop-blur-md border-2 border-white/50 shadow-lg ${i === selectedCarIndex ? 'badge-active' : 'opacity-80 hover:opacity-100'}`;
+                btn.innerHTML = `
+                    ${car.logoSvg}
+                    ${res === 'pass' ? '<span class="absolute -bottom-1 -right-1 text-[10px] bg-slate-950 rounded-full">✅</span>' : ''}
+                    ${res === 'fail' ? '<span class="absolute -bottom-1 -right-1 text-[10px] bg-slate-950 rounded-full">❌</span>' : ''}
+                `;
+                btn.onclick = () => {
+                    initAudio();
+                    if (auto.on) stopAuto();
+                    selectedCarIndex = i;
+                    resetGame();
+                };
+                bar.appendChild(btn);
+                if (i === selectedCarIndex) {
+                    setTimeout(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 10);
+                }
+            });
+            const c = VEHICLES[selectedCarIndex];
+            document.getElementById('currentCarTitle').textContent = c.name;
+            document.getElementById('carSpecMini').textContent = `HP ${c.hp} • ${c.drive} • BRK ${c.brake}`;
+        }
+
+        // Frame-rate independent damping helper
+        function damp(factorAt60Hz, dt) {
+            return Math.pow(factorAt60Hz, dt * 60);
+        }
+
+        let lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const rawDt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+            lastTime = now;
+
+            const timeScale = state.slowMoTimer > 0 ? 0.35 : 1.0;
+            if (state.slowMoTimer > 0) {
+                state.slowMoTimer -= rawDt;
+                document.getElementById('slowMoBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('slowMoBadge').classList.add('hidden');
+            }
+            const dt = rawDt * timeScale;
+            const car = VEHICLES[selectedCarIndex];
+            const mode = TRACK_MODES[currentModeIdx];
+
+            autoDrive(rawDt);
+            updateDebris(dt);
+            if ((popupTimer -= rawDt) <= 0) document.getElementById('popup').textContent = '';
+
+            const usingBoost = controls.nitro && state.nitro > 0 && !state.ended;
+            if (usingBoost) state.nitro = Math.max(0, state.nitro - 36 * dt);
+            else state.nitro = Math.min(100, state.nitro + 10 * dt);
+
+            if (jetFlame) {
+                jetFlame.visible = usingBoost;
+                if (usingBoost) jetFlame.scale.set(1, 1, 0.8 + Math.random() * 0.6);
+            }
+            if (brakeLightMat) {
+                brakeLightMat.color.setHex(controls.brake ? 0xff1111 : 0x7f1d1d);
+            }
+
+            // Compute steering from touch/keyboard OR mobile gyro tilt
+            let steerInput = (controls.right ? 1 : 0) - (controls.left ? 1 : 0);
+            if (gyroEnabled && Math.abs(steerInput) < 0.05) {
+                steerInput = gyroSteer;
+            }
+
+            if (!state.ended) {
+                const fwdSpeed = -state.vz;
+                if (fwdSpeed > state.peakSpeed) state.peakSpeed = fwdSpeed;
+
+                if (state.grounded) {
+                    if (controls.gas || usingBoost || controls.nitro) {
+                        state.vz -= (car.accel * (usingBoost ? 1.85 : 1)) * dt;
+                    }
+                    if (controls.brake) {
+                        const effectiveBrake = car.brake * mode.grip;
+                        if (state.landedAfterGap) {
+                            if (fwdSpeed > 0) state.vz = Math.min(0, state.vz + effectiveBrake * dt);
+                            else state.vz = 0;
+                        } else {
+                            if (fwdSpeed > 0.5) state.vz = Math.min(0, state.vz + effectiveBrake * dt);
+                            else state.vz = Math.min(16, state.vz + 18 * dt);
+                        }
+                    }
+                    const steerPower = 20 * (0.45 + Math.min(1, Math.abs(fwdSpeed) / 35));
+                    state.vx += steerInput * steerPower * dt * 2.1;
+                    // Ice mode makes steering slide more!
+                    const latDamp = mode.id === 'ice' && state.z < TRACK.gapEndZ ? 0.96 : 0.89;
+                    state.vx *= damp(latDamp, dt);
+                } else {
+                    if (usingBoost) state.vz -= car.accel * 0.65 * dt;
+                    state.vx += steerInput * 11 * dt;
+                    state.roll = Math.max(-0.45, Math.min(0.45, state.roll - steerInput * 1.4 * dt));
+                    if (controls.gas) state.pitch -= 0.72 * dt;
+                    if (controls.brake) state.pitch += 0.72 * dt;
+                }
+
+                const maxV = car.maxSpeed * (usingBoost ? 1.3 : 1);
+                if (-state.vz > maxV) state.vz = -maxV;
+            } else {
+                state.vz *= damp(0.94, dt);
+                state.vx *= damp(0.9, dt);
+            }
+
+            // Gravity scaled gently by vehicle mass feel
+            state.vy -= (37.5 + car.mass * 2.4) * dt;
+            state.x += state.vx * dt;
+            state.y += state.vy * dt;
+            state.z += state.vz * dt;
+
+            // Air jump distance tracker
+            if (!state.grounded && state.z < TRACK.launchEndZ && state.jumpStartZ === null) {
+                state.jumpStartZ = TRACK.launchEndZ;
+            }
+            if (state.jumpStartZ !== null && !state.landedAfterGap) {
+                state.jumpDist = Math.max(0, TRACK.launchEndZ - state.z);
+                if (state.jumpDist > bestJumpDist) {
+                    bestJumpDist = state.jumpDist;
+                    document.getElementById('bestDistLabel').textContent = `BEST: ${bestJumpDist.toFixed(1)}m`;
+                    const flagY = getRampY(TRACK.launchEndZ - bestJumpDist);
+                    if (flagY !== null) {
+                        bestFlagGroup.visible = true;
+                        bestFlagGroup.position.set(TRACK.halfWidth * 0.9, flagY, TRACK.launchEndZ - bestJumpDist);
+                    }
+                }
+            }
+
+            // Track Surface & U-Ramp Side-Wall Collision Physics
+            const rampY = getRampY(state.z);
+            const absX = Math.abs(state.x);
+            let onTrack = false;
+            if (rampY !== null && absX <= 9.8) {
+                const wallRaise = absX > 7.2 ? (absX - 7.2) * 1.45 : 0;
+                const surfaceY = rampY + wallRaise;
+
+                if (state.y <= surfaceY + 0.28 && state.y > rampY - 5.5 && state.vy <= (-state.vz) * Math.tan(getRampSlope(state.z)) + 10) {
+                    onTrack = true;
+                    // Side-wall rebound & scrape
+                    if (absX > 7.45) {
+                        const sign = Math.sign(state.x);
+                        state.x = sign * 7.45;
+                        const impactLat = Math.abs(state.vx);
+                        state.vx = -sign * Math.max(6, impactLat * 0.52);
+                        state.roll = -sign * 0.25;
+                        spawnSparks(new THREE.Vector3(state.x + sign * 1.0, surfaceY + 0.5, state.z), 0xfacc15, 10);
+                        if (impactLat > 7 && !state.ended) {
+                            state.health = Math.max(0, state.health - impactLat * 0.9);
+                            vibrate(18);
+                        }
+                    }
+
+                    // Landing detection & impact damage
+                    if (!state.grounded && state.vy < -14) {
+                        const impactV = Math.abs(state.vy);
+                        state.shake = Math.min(1.6, impactV * 0.038);
+                        state.suspension = -Math.min(0.32, impactV * 0.008);
+                        playThud();
+                        vibrate(25);
+                        spawnSparks(new THREE.Vector3(state.x, rampY, state.z), 0xfde047, 16);
+
+                        if (impactV > 32 && !state.ended) {
+                            const dmg = (impactV - 30) * 2.2;
+                            state.health = Math.max(0, state.health - dmg);
+                        }
+
+                        if (state.z < TRACK.gapEndZ) {
+                            state.landedAfterGap = true;
+                            if (state.health <= 0 && !state.ended) {
+                                state.crumple = 0.25;
+                                state.slowMoTimer = 0.9;
+                                playCrash();
+                                explodeCar(car.color);
+                                popup('WRECKED ON LANDING!!');
+                                triggerResult(false, 'WRECKED!', 'Too high! The suspension collapsed on impact!', 'WRECK');
+                            } else {
+                                popup(state.jumpDist > 155 ? 'INSANE JUMP!! BRAKE!' : 'BRAKE NOW!!');
+                            }
+                        }
+                    }
+
+                    const slopeNow = getRampSlope(state.z);
+                    state.y = rampY;
+                    state.vy = Math.max(-40, (-state.vz) * Math.tan(slopeNow));
+                    if (state.z <= TRACK.launchEndZ + 4 && state.z >= TRACK.launchEndZ) {
+                        state.vy = Math.max(state.vy, -state.vz * 0.5);
+                    }
+                    state.grounded = true;
+                    state.pitch += (slopeNow - state.pitch) * (1 - damp(0.75, dt));
+                    state.roll *= damp(0.85, dt);
+                }
+            }
+            if (!onTrack) {
+                state.grounded = false;
+            }
+
+            state.suspension *= damp(0.84, dt);
+
+            // Ground Contact Shadow positioning
+            if (rampY !== null && state.y >= rampY - 1 && absX < 12) {
+                contactShadow.visible = true;
+                const heightAbove = Math.max(0, state.y - rampY);
+                const shScale = Math.max(0.4, 1 - heightAbove * 0.015);
+                contactShadow.position.set(state.x, rampY + 0.1, state.z);
+                contactShadow.scale.set(shScale, shScale, 1);
+                contactShadow.material.opacity = Math.max(0.12, 0.72 - heightAbove * 0.018);
+            } else {
+                contactShadow.visible = false;
+            }
+
+            // Bowling Pins collision & physics (Pins mode)
+            if (bowlingPins.length) {
+                for (let i = 0; i < bowlingPins.length; i++) {
+                    const p = bowlingPins[i];
+                    if (!p.hit) {
+                        const dx = p.mesh.position.x - state.x;
+                        const dz = p.mesh.position.z - state.z;
+                        if (Math.abs(dx) < 1.9 && Math.abs(dz) < 2.8 && state.y < 46) {
+                            p.hit = true;
+                            state.pinsHit++;
+                            p.vx = (dx * 6) + (Math.random() - 0.5) * 14;
+                            p.vy = 10 + Math.random() * 14;
+                            p.vz = state.vz * 0.75 - 8;
+                            p.spin = (Math.random() - 0.5) * 18;
+                            state.vz *= 0.985;
+                            playPinHit();
+                            vibrate(14);
+                            if (state.pinsHit === bowlingPins.length) popup('STRIKE!! 10/10 🎳', 'text-emerald-300');
+                        }
+                    } else {
+                        p.vy -= 36 * dt;
+                        p.mesh.position.x += p.vx * dt;
+                        p.mesh.position.y += p.vy * dt;
+                        p.mesh.position.z += p.vz * dt;
+                        p.mesh.rotation.x += p.spin * dt;
+                        p.mesh.rotation.z += p.spin * 0.7 * dt;
+                        if (p.mesh.position.y < 42.1 && p.mesh.position.z > TRACK.deckEndZ && Math.abs(p.mesh.position.x) < 9.2) {
+                            p.mesh.position.y = 42.1;
+                            p.vy *= -0.35;
+                        }
+                    }
+                }
+            }
+
+            // Ocean fall check
+            if (state.y < -85 && !state.ended) {
+                state.slowMoTimer = 0.9;
+                playCrash();
+                vibrate(60);
+                triggerResult(false, 'FELL IN OCEAN!', 'Stay centered on the Mega Sky Ramp!', 'FELL');
+            }
+
+            // Crash Wall collision (only within actual wall thickness Z-range)
+            if (state.z <= TRACK.wallZ + 4.5 && state.z >= TRACK.wallZ - 5 && Math.abs(state.x) < TRACK.halfWidth * 1.15 && state.y >= 40 && state.y < 54 && !state.ended) {
+                state.z = TRACK.wallZ + 4.5;
+                state.vz = 14;
+                state.health = 0;
+                state.crumple = 0.32;
+                state.shake = 2.6;
+                state.slowMoTimer = 1.1;
+                spawnSparks(new THREE.Vector3(state.x, state.y + 1, TRACK.wallZ + 2), 0xf97316, 36);
+                spawnSparks(new THREE.Vector3(state.x, state.y + 1, TRACK.wallZ + 2), car.color, 20);
+                playCrash();
+                vibrate([80, 40, 100]);
+                explodeCar(car.color);
+                popup('BOOM!! 💥', 'text-red-500');
+                triggerResult(false, 'CRASHED! 💥', 'Smashed straight into the Brake Test Wall!', 'CRASH');
+            }
+
+            // Pass / Overshoot check when stopped after the gap
+            if (!state.ended && state.landedAfterGap && state.grounded && Math.abs(state.vz) < 2.0) {
+                state.stopTimer += dt;
+                if (state.stopTimer > 0.32) {
+                    const margin = state.z - TRACK.passLineZ;
+                    const pinNote = mode.id === 'pins' ? ` • Pins: ${state.pinsHit}/10` : '';
+                    if (margin >= 0) {
+                        const isClutch = margin <= 10.0;
+                        triggerResult(
+                            true,
+                            isClutch ? 'CLUTCH PASS! 🔥' : 'PASS! ✅',
+                            `Stopped ${margin.toFixed(1)}m before the line!${pinNote}`,
+                            isClutch ? 'CLUTCH' : 'PASS'
+                        );
+                    } else {
+                        triggerResult(
+                            false,
+                            'OVERSHOT! ❌',
+                            `Slid ${Math.abs(margin).toFixed(1)}m past the STOP line!${pinNote}`,
+                            'OVERSHOT'
+                        );
+                    }
+                }
+            } else {
+                state.stopTimer = 0;
+            }
+
+            // Car transform, wheels, skid marks & smoke
+            carMesh.position.set(state.x, state.y + state.suspension, state.z);
+            carMesh.rotation.set(state.pitch, 0, -state.vx * 0.015 + state.roll);
+            if (chassisMesh) chassisMesh.scale.set(1 + state.crumple * 0.45, 1 - state.crumple * 0.45, 1 - state.crumple);
+            if (cabinMesh) cabinMesh.scale.set(1, 1 - state.crumple * 0.6, 1 - state.crumple * 0.5);
+
+            const visualSteer = -steerInput * 0.4;
+            wheels.forEach((w) => {
+                w.spin.rotation.x += state.vz * dt * 1.8;
+                if (w.front) w.hub.rotation.y += (visualSteer - w.hub.rotation.y) * (1 - damp(0.8, dt));
+            });
+
+            const brakingOnGround = controls.brake && state.grounded && Math.abs(state.vz) > 12;
+            if (brakingOnGround) {
+                spawnSmoke(state.x, state.y, state.z);
+                if (mode.id !== 'ice') spawnSkidMarks(state.x, state.y, state.z, state.pitch);
+            }
+            for (let i = smoke.length - 1; i >= 0; i--) {
+                const p = smoke[i];
+                p.position.y += 1.5 * dt;
+                p.scale.multiplyScalar(1 + 2.1 * dt);
+                p.material.opacity -= 0.75 * dt;
+                if (p.material.opacity <= 0) { scene.remove(p); p.material.dispose(); smoke.splice(i, 1); }
+            }
+
+            sunLight.position.set(state.x + 40, state.y + 75, state.z + 30);
+            sunLight.target.position.set(state.x, state.y, state.z);
+            waveTex.offset.y += dt * 0.015;
+
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.vy -= 42 * dt;
+                s.mesh.position.x += s.vx * dt;
+                s.mesh.position.y += s.vy * dt;
+                s.mesh.position.z += s.vz * dt;
+                s.life -= rawDt;
+                if (s.life <= 0) { scene.remove(s.mesh); sparks.splice(i, 1); }
+            }
+
+            // Portrait-aware + Speed-reactive Dynamic FOV & Camera Modes
+            const aspect = wrapper.clientWidth / Math.max(1, wrapper.clientHeight);
+            const portraitBoostFOV = aspect < 1 ? Math.min(22, (1 - aspect) * 44) : 0;
+            const speedNorm = Math.min(1, Math.abs(state.vz) / 90);
+            const targetFOV = 64 + portraitBoostFOV + speedNorm * 13 + (usingBoost ? 5 : 0);
+            if (Math.abs(camera.fov - targetFOV) > 0.05) {
+                camera.fov += (targetFOV - camera.fov) * (1 - damp(0.86, rawDt));
+                camera.updateProjectionMatrix();
+            }
+            document.getElementById('speedLines').style.opacity = (!state.ended && speedNorm > 0.58)
+                ? ((speedNorm - 0.58) * 2.2).toFixed(2)
+                : '0';
+
+            state.shake *= damp(0.88, rawDt);
+            const sx = (Math.random() - 0.5) * state.shake;
+            const sy = (Math.random() - 0.5) * state.shake;
+            const camMode = CAM_MODES[camModeIdx];
+            const camLerp = 1 - damp(0.86, rawDt);
+
+            if (auto.on && !state.grounded && state.z < TRACK.launchEndZ) {
+                camera.position.lerp(new THREE.Vector3(state.x + 19, state.y + 4 + sy, state.z + 3), 1 - damp(0.91, rawDt));
+                camera.lookAt(state.x, state.y + 1, state.z - 3);
+            } else if (camMode === 'Hood' && !state.ended) {
+                camera.position.set(state.x + sx * 0.25, state.y + 1.85 + state.suspension + sy * 0.25, state.z - 0.4);
+                camera.lookAt(state.x, state.y + 1.3 - Math.sin(state.pitch) * 14, state.z - 22);
+            } else if (camMode === 'Cinema') {
+                const t = now * 0.0005;
+                camera.position.lerp(new THREE.Vector3(state.x + Math.cos(t) * 16, state.y + 7.2, state.z + Math.sin(t) * 16), 1 - damp(0.92, rawDt));
+                camera.lookAt(state.x, state.y + 1.4, state.z);
+            } else {
+                const distBack = aspect < 1 ? 15.2 : 13.5;
+                camera.position.lerp(new THREE.Vector3(state.x * 0.72 + sx, state.y + 5.8 + sy, state.z + distBack), camLerp);
+                camera.lookAt(state.x * 0.5, state.y + 1.8, state.z - 12);
+            }
+
+            // Telemetry HUD updates
+            document.getElementById('speedValue').textContent = Math.max(0, Math.round(Math.abs(state.vz) * 3.6));
+            document.getElementById('jumpDistValue').textContent = state.jumpDist.toFixed(1);
+
+            const dmgPct = Math.min(100, Math.max(0, Math.round((1 - state.health / state.maxHealth) * 100)));
+            document.getElementById('damagePercent').textContent = `${dmgPct}%`;
+            const dmgBar = document.getElementById('damageBar');
+            dmgBar.style.width = `${100 - dmgPct}%`;
+            dmgBar.className = dmgPct > 65
+                ? 'h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-100'
+                : (dmgPct > 25
+                    ? 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-100'
+                    : 'h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-100');
+
+            document.getElementById('nitroPercent').textContent = `${Math.round(state.nitro)}%`;
+            document.getElementById('nitroBar').style.width = `${state.nitro}%`;
+
+            updateEngineAudio(state.vz, controls.gas, usingBoost, brakingOnGround, !state.grounded);
+            renderer.render(scene, camera);
+        }
+
+        // ---------- 11. MULTI-TOUCH SLIDE CONTROLS, GYRO & KEYBOARD ----------
+        function resize() {
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            camera.aspect = w / Math.max(1, h);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+        window.addEventListener('resize', resize);
+
+        const padButtons = Array.from(document.querySelectorAll('.ctrl-pad'));
+        const activePointers = new Map(); // pointerId -> { x, y }
+
+        function syncTouchControls() {
+            const next = { gas: false, brake: false, left: false, right: false, nitro: false };
+            activePointers.forEach((pt) => {
+                padButtons.forEach((btn) => {
+                    const r = btn.getBoundingClientRect();
+                    // Generous 6px hit margin so finger sliding never drops input
+                    if (pt.x >= r.left - 6 && pt.x <= r.right + 6 && pt.y >= r.top - 6 && pt.y <= r.bottom + 6) {
+                        next[btn.dataset.ctrl] = true;
+                    }
+                });
+            });
+            ['gas', 'brake', 'left', 'right', 'nitro'].forEach((k) => {
+                if (keyboardState[k] || next[k]) controls[k] = true;
+                else controls[k] = false;
+            });
+            padButtons.forEach((btn) => {
+                btn.classList.toggle('pressed', !!next[btn.dataset.ctrl]);
+            });
+        }
+
+        const keyboardState = { gas: false, brake: false, left: false, right: false, nitro: false };
+
+        function clearAllInputs() {
+            activePointers.clear();
+            Object.keys(keyboardState).forEach((k) => { keyboardState[k] = false; controls[k] = false; });
+            padButtons.forEach((btn) => btn.classList.remove('pressed'));
+        }
+        window.addEventListener('blur', clearAllInputs);
+
+        // Pointer Events unify mouse + multi-touch + slide steering
+        padButtons.forEach((btn) => {
+            btn.addEventListener('contextmenu', (e) => e.preventDefault());
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                initAudio();
+                try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                syncTouchControls();
+            });
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            syncTouchControls();
+        });
+
+        const endPointer = (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.delete(e.pointerId);
+            syncTouchControls();
+        };
+        window.addEventListener('pointerup', endPointer);
+        window.addEventListener('pointercancel', endPointer);
+
+        // Keyboard Listeners for PC
+        window.addEventListener('keydown', (e) => {
+            initAudio();
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') keyboardState.gas = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') keyboardState.brake = true;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keyboardState.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keyboardState.right = true;
+            if (e.code === 'Space') { e.preventDefault(); keyboardState.nitro = true; }
+            if (e.code === 'KeyC') document.getElementById('camBtn').click();
+            if (e.code === 'KeyM') document.getElementById('modeBtn').click();
+            if (e.code === 'KeyR') { if (auto.on) stopAuto(); resetGame(); }
+            if (e.key >= '1' && e.key <= '9') { if (auto.on) stopAuto(); selectedCarIndex = parseInt(e.key, 10) - 1; resetGame(); }
+            if (e.key === '0') { if (auto.on) stopAuto(); selectedCarIndex = 9; resetGame(); }
+            syncTouchControls();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') keyboardState.gas = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') keyboardState.brake = false;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keyboardState.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keyboardState.right = false;
+            if (e.code === 'Space') keyboardState.nitro = false;
+            syncTouchControls();
+        });
+
+        // Mobile Tilt Steering (Gyro)
+        function handleOrientation(e) {
+            if (!gyroEnabled || e.gamma == null) return;
+            // Handle portrait vs landscape orientation tilt cleanly
+            const angle = (window.screen && window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
+            let rawTilt = e.gamma;
+            if (angle === 90) rawTilt = e.beta;
+            else if (angle === -90 || angle === 270) rawTilt = -(e.beta || 0);
+            const deadzone = 4;
+            if (Math.abs(rawTilt) < deadzone) gyroSteer = 0;
+            else gyroSteer = Math.max(-1, Math.min(1, (rawTilt - Math.sign(rawTilt) * deadzone) / 24));
+        }
+
+        document.getElementById('gyroBtn').onclick = async () => {
+            initAudio();
+            if (gyroEnabled) {
+                gyroEnabled = false;
+                gyroSteer = 0;
+                window.removeEventListener('deviceorientation', handleOrientation);
+                document.getElementById('gyroLabel').textContent = 'Tilt: Off';
+                document.getElementById('gyroBtn').classList.remove('bg-emerald-600/90');
+                return;
+            }
+            try {
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    const perm = await DeviceOrientationEvent.requestPermission();
+                    if (perm !== 'granted') { popup('TILT PERMISSION DENIED'); return; }
+                }
+                if (!('ondeviceorientation' in window)) {
+                    popup('NO TILT SENSOR');
+                    return;
+                }
+                gyroEnabled = true;
+                window.addEventListener('deviceorientation', handleOrientation);
+                document.getElementById('gyroLabel').textContent = 'Tilt: On';
+                document.getElementById('gyroBtn').classList.add('bg-emerald-600/90');
+                popup('TILT PHONE TO STEER', 'text-sky-300');
+            } catch (_) {
+                popup('TILT UNAVAILABLE');
+            }
+        };
+
+        // Top & Result Buttons
+        document.getElementById('btnResetTop').onclick = () => { initAudio(); if (auto.on) stopAuto(); resetGame(); };
+        document.getElementById('retryBtn').onclick = () => { initAudio(); if (auto.on) stopAuto(); resetGame(); };
+        document.getElementById('nextCarBtn').onclick = () => {
+            initAudio();
+            if (auto.on) stopAuto();
+            selectedCarIndex = (selectedCarIndex + 1) % VEHICLES.length;
+            resetGame();
+        };
+        document.getElementById('soundToggleBtn').onclick = () => {
+            initAudio();
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        };
+        document.getElementById('camBtn').onclick = () => {
+            initAudio();
+            camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
+            document.getElementById('camLabel').textContent = CAM_MODES[camModeIdx];
+        };
+        document.getElementById('modeBtn').onclick = () => {
+            initAudio();
+            if (auto.on) stopAuto();
+            currentModeIdx = (currentModeIdx + 1) % TRACK_MODES.length;
+            const m = TRACK_MODES[currentModeIdx];
+            document.getElementById('modeIcon').textContent = m.icon;
+            document.getElementById('modeLabel').textContent = m.label;
+            popup(m.title, 'text-sky-300');
+            resetGame();
+        };
+        document.getElementById('shortsToggleBtn').onclick = () => {
+            wrapper.classList.toggle('shorts-mode');
+            const isS = wrapper.classList.contains('shorts-mode');
+            document.getElementById('shortsBtnLabel').textContent = isS ? 'Full' : '9:16';
+            setTimeout(resize, 320);
+        };
+
+        function startAutoRun() {
+            auto.on = true; auto.n = 0; auto.passed = 0; auto.log = [];
+            carResults.fill(null);
+            document.getElementById('autoBtn').textContent = '■ Stop';
+            autoRun();
+        }
+        document.getElementById('autoBtn').onclick = () => {
+            initAudio();
+            if (auto.on) return stopAuto();
+            startAutoRun();
+        };
+        document.getElementById('rerunAutoBtn').onclick = () => {
+            initAudio();
+            document.getElementById('scorecardModal').classList.add('hidden');
+            startAutoRun();
+        };
+        document.getElementById('closeScorecardBtn').onclick = () => {
+            document.getElementById('scorecardModal').classList.add('hidden');
+        };
+
+        function setCleanMode(enable) {
+            wrapper.classList.toggle('clean', enable);
+            document.getElementById('exitRecBtn').classList.toggle('hidden', !enable);
+        }
+        document.getElementById('cleanBtn').onclick = () => {
+            if (window.innerWidth >= 640 && !wrapper.classList.contains('shorts-mode')) {
+                document.getElementById('shortsToggleBtn').click();
+            }
+            setCleanMode(true);
+            popup('TAP ✕ OR DOUBLE-TAP');
+        };
+        document.getElementById('exitRecBtn').onclick = () => setCleanMode(false);
+        wrapper.addEventListener('dblclick', (e) => {
+            if (!e.target.closest('button')) setCleanMode(false);
+        });
+
+        window.onload = function () {
+            resize();
+            resetGame();
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+
+
+</body></html>
